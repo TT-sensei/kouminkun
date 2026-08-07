@@ -1,1097 +1,223 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>君が創る！みんなの街と未来</title>
-    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;900&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --primary: #ff6b35;
-            --primary-dark: #c94a18;
-            --accent1: #a29bfe;
-            --accent1-dark: #6c5ce7;
-            --accent2: #00b894;
-            --accent2-dark: #007a63;
-            --accent3: #fdcb6e;
-            --accent3-dark: #e1a62a;
-            --bg: #fff9f0;
-            --card-bg: #ffffff;
-            --text: #3d3d3d;
-            --text-light: #888;
-            --border: #ffe0c0;
-            --radius: 18px;
-            --radius-sm: 10px;
-            --shadow: 0 8px 24px rgba(255,107,53,0.10);
-        }
-
-        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-
-        body {
-            font-family: 'M PLUS Rounded 1c', sans-serif;
-            background: var(--bg);
-            margin: 0; padding: 10px;
-            color: var(--text);
-            min-height: 100vh;
-        }
-
-        /* ===== 背景装飾 ===== */
-        body::before {
-            content: '';
-            position: fixed; inset: 0; z-index: -1;
-            background:
-                radial-gradient(circle at 15% 20%, rgba(255,107,53,0.08) 0%, transparent 50%),
-                radial-gradient(circle at 85% 80%, rgba(162,155,254,0.10) 0%, transparent 50%),
-                radial-gradient(circle at 50% 50%, rgba(253,203,110,0.07) 0%, transparent 60%);
-        }
-
-        #app-container {
-            max-width: 660px; margin: 0 auto;
-            background: var(--card-bg);
-            padding: 22px 20px;
-            border-radius: 24px;
-            box-shadow: 0 16px 40px rgba(255,107,53,0.12), 0 2px 8px rgba(0,0,0,0.04);
-            border: 3px solid var(--border);
-            position: relative; overflow: hidden;
-        }
-        #app-container::before {
-            content: '';
-            position: absolute; top: 0; left: 0; right: 0; height: 5px;
-            background: linear-gradient(90deg, var(--primary), var(--accent1), var(--accent2), var(--accent3));
-            border-radius: 24px 24px 0 0;
-        }
-
-        h1 {
-            color: var(--primary); font-size: 22px; font-weight: 900;
-            text-align: center;
-            border-bottom: 3px dashed var(--border);
-            padding-bottom: 12px; margin: 8px 0 14px;
-            letter-spacing: 0.02em;
-        }
-        h2 { color: var(--primary); font-size: 19px; font-weight: 700; text-align: center; margin: 0 0 12px; }
-
-        /* ===== スクリーン切り替え ===== */
-        .screen { display: none; }
-        .active-screen { display: block; animation: slideUp 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
-        @keyframes slideUp {
-            from { opacity: 0; transform: translateY(18px) scale(0.98); }
-            to   { opacity: 1; transform: translateY(0) scale(1); }
-        }
-
-        /* ===== ステータスバー ===== */
-        #status-bar {
-            background: linear-gradient(135deg, #fff5ee, #fff0e8);
-            border: 2px solid var(--border);
-            border-radius: 14px;
-            padding: 10px 14px;
-            margin-bottom: 14px;
-            display: flex; justify-content: space-around; align-items: center;
-            gap: 8px; flex-wrap: wrap;
-        }
-        .status-item {
-            font-size: 13px; font-weight: 700; color: var(--text-light);
-            display: flex; align-items: center; gap: 4px;
-        }
-        .status-item .val {
-            color: var(--primary); font-size: 16px; font-weight: 900;
-        }
-        #xp-bar-wrap {
-            width: 100%; height: 8px;
-            background: #f0e8e0; border-radius: 99px; overflow: hidden; margin-top: 6px;
-        }
-        #xp-bar-fill {
-            height: 100%; border-radius: 99px;
-            background: linear-gradient(90deg, var(--primary), var(--accent3));
-            transition: width 0.6s cubic-bezier(0.34,1.56,0.64,1);
-        }
-
-        /* ===== メッセージエリア ===== */
-        #message-area {
-            padding: 13px 16px; border-radius: var(--radius-sm);
-            font-weight: 700; font-size: 14px;
-            margin-bottom: 14px; transition: all 0.3s;
-            text-align: center; line-height: 1.5;
-        }
-        .msg-info    { background: #e8f4fd; color: #2980b9; border: 2px solid #aed6f1; }
-        .msg-success { background: linear-gradient(135deg, #00b894, #00cec9); color: white; box-shadow: 0 4px 12px rgba(0,184,148,0.3); }
-        .msg-error   { background: linear-gradient(135deg, #ff7675, #d63031); color: white; box-shadow: 0 4px 12px rgba(214,48,49,0.3); }
-
-        /* ===== ボタン ===== */
-        .btn {
-            display: inline-block;
-            background: linear-gradient(135deg, #74b9ff, #0984e3);
-            color: white; border: none; padding: 14px 22px;
-            font-size: 15px; border-radius: 50px; cursor: pointer;
-            margin: 6px; font-weight: 700; font-family: inherit;
-            box-shadow: 0 5px 0 #0568b5, 0 6px 12px rgba(9,132,227,0.25);
-            transition: transform 0.12s, box-shadow 0.12s;
-            width: 82%; max-width: 320px;
-            letter-spacing: 0.02em;
-            user-select: none;
-        }
-        .btn:hover  { transform: translateY(2px); box-shadow: 0 3px 0 #0568b5, 0 4px 8px rgba(9,132,227,0.2); }
-        .btn:active { transform: translateY(5px); box-shadow: 0 0px 0 #0568b5; }
-
-        .btn-orange { background: linear-gradient(135deg, #ff7675, var(--primary)); box-shadow: 0 5px 0 var(--primary-dark), 0 6px 12px rgba(255,107,53,0.3); }
-        .btn-orange:hover { box-shadow: 0 3px 0 var(--primary-dark); }
-        .btn-orange:active { box-shadow: none; }
-
-        .btn-purple { background: linear-gradient(135deg, #a29bfe, #6c5ce7); box-shadow: 0 5px 0 #4834d4, 0 6px 12px rgba(108,92,231,0.3); }
-        .btn-purple:hover { box-shadow: 0 3px 0 #4834d4; }
-        .btn-purple:active { box-shadow: none; }
-
-        .btn-green  { background: linear-gradient(135deg, #55efc4, #00b894); box-shadow: 0 5px 0 #007a63, 0 6px 12px rgba(0,184,148,0.3); color: #004d3f; }
-        .btn-green:hover { box-shadow: 0 3px 0 #007a63; }
-        .btn-green:active { box-shadow: none; }
-
-        .btn-yellow { background: linear-gradient(135deg, #ffeaa7, #fdcb6e); box-shadow: 0 5px 0 #c69a1e, 0 6px 12px rgba(253,203,110,0.3); color: #5a3e00; }
-        .btn-yellow:hover { box-shadow: 0 3px 0 #c69a1e; }
-        .btn-yellow:active { box-shadow: none; }
-
-        .btn-gray { background: linear-gradient(135deg, #dfe6e9, #b2bec3); box-shadow: 0 5px 0 #7f8c8d, 0 6px 8px rgba(0,0,0,0.1); color: #4a4a4a; }
-        .btn-gray:hover { box-shadow: 0 3px 0 #7f8c8d; }
-        .btn-gray:active { box-shadow: none; }
-
-        .btn-sm { padding: 10px 18px; font-size: 13px; width: auto; max-width: none; }
-
-        /* ===== ホーム画面 ===== */
-        .mode-cards { display: grid; grid-template-columns: 1fr; gap: 10px; margin: 14px 0; }
-        .mode-card {
-            background: linear-gradient(135deg, #fff, #f8f4ff);
-            border: 2px solid var(--border); border-radius: 16px;
-            padding: 14px 16px; cursor: pointer;
-            display: flex; align-items: center; gap: 12px;
-            transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
-            box-shadow: 0 3px 8px rgba(0,0,0,0.05);
-        }
-        .mode-card:hover { transform: translateY(-3px) scale(1.01); box-shadow: 0 8px 20px rgba(255,107,53,0.13); border-color: var(--primary); }
-        .mode-card:active { transform: translateY(0) scale(0.99); }
-        .mode-icon { font-size: 34px; flex-shrink: 0; }
-        .mode-info { text-align: left; }
-        .mode-title { font-size: 16px; font-weight: 900; color: var(--text); }
-        .mode-desc  { font-size: 12px; color: var(--text-light); margin-top: 3px; font-weight: 400; }
-
-        /* ===== QNKS ===== */
-        .slot-container { display: flex; justify-content: center; align-items: center; gap: 4px; margin: 14px 0; flex-wrap: wrap; }
-        .slot {
-            width: 120px; min-height: 56px;
-            border: 3px dashed #b2bec3; border-radius: 12px;
-            display: flex; justify-content: center; align-items: center;
-            background: #fdfefe; font-size: 12px; font-weight: 700;
-            padding: 6px; text-align: center; color: #aaa;
-            transition: border-color 0.2s, background 0.2s;
-        }
-        .slot.filled { border-color: var(--accent2); background: #e8fff8; color: var(--text); border-style: solid; }
-        .arrow { font-size: 22px; color: #ccc; }
-        .card-container { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
-        .q-card {
-            background: white; border: 2px solid var(--accent3);
-            padding: 10px 14px; border-radius: 10px; cursor: pointer;
-            font-weight: 700; font-size: 13px;
-            box-shadow: 0 3px 8px rgba(253,203,110,0.25);
-            transition: transform 0.15s, background 0.15s, box-shadow 0.15s;
-            user-select: none;
-        }
-        .q-card:hover  { background: #ffeaa7; transform: scale(1.06); box-shadow: 0 6px 14px rgba(253,203,110,0.4); }
-        .q-card:active { transform: scale(0.97); }
-        .difficulty-badge {
-            display: inline-block; font-size: 13px;
-            background: #ffeaa7; color: #a0620a;
-            border-radius: 8px; padding: 3px 10px;
-            font-weight: 700; margin-bottom: 8px;
-        }
-        .qnks-question {
-            font-weight: 700; color: var(--primary-dark);
-            background: linear-gradient(135deg, #fff5ee, #ffe8d6);
-            border: 2px solid var(--border); padding: 12px 14px;
-            border-radius: 12px; margin-bottom: 10px;
-            font-size: 15px; text-align: left;
-        }
-
-        /* ===== 権利バトル ===== */
-        .scenario-card {
-            background: linear-gradient(135deg, var(--accent1), #6c5ce7);
-            color: white; padding: 16px; border-radius: 14px;
-            font-size: 15px; font-weight: 700; margin-bottom: 14px;
-            text-align: center; box-shadow: 0 6px 16px rgba(108,92,231,0.3);
-        }
-        .rights-options { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
-        .rights-options .btn { width: 100%; max-width: none; margin: 0; }
-        .rights-score-bar {
-            display: flex; justify-content: center; gap: 6px; margin: 10px 0;
-        }
-        .score-dot {
-            width: 24px; height: 24px; border-radius: 50%;
-            background: #dfe6e9; border: 2px solid #ccc;
-            transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
-        }
-        .score-dot.correct { background: var(--accent2); border-color: var(--accent2-dark); transform: scale(1.2); }
-        .score-dot.wrong   { background: #ff7675; border-color: #d63031; }
-
-        /* ===== 三権分立 ===== */
-        .meter-box { margin: 10px 0; position: relative; }
-        .meter-label { font-size: 13px; font-weight: 700; margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center; }
-        .meter-status-badge {
-            font-size: 11px; padding: 2px 8px; border-radius: 99px;
-            font-weight: 700; color: white;
-        }
-        .meter-bg { background: #eee; height: 30px; border-radius: 99px; overflow: hidden; box-shadow: inset 0 2px 4px rgba(0,0,0,0.08); }
-        .meter-fill { height: 100%; border-radius: 99px; transition: width 0.45s cubic-bezier(0.34,1.56,0.64,1), background 0.4s; display: flex; align-items: center; padding-left: 12px; }
-        .meter-fill-label { font-size: 13px; font-weight: 900; color: white; text-shadow: 0 1px 3px rgba(0,0,0,0.4); white-space: nowrap; }
-        .power-turn-badge {
-            display: inline-block; background: linear-gradient(135deg, #ff7675, #d63031);
-            color: white; font-size: 28px; font-weight: 900;
-            border-radius: 50%; width: 60px; height: 60px;
-            line-height: 60px; text-align: center;
-            box-shadow: 0 4px 12px rgba(214,48,49,0.4);
-            margin: 8px auto; display: block; transition: transform 0.2s;
-        }
-        .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; }
-        .action-wrap {
-            background: #f9fafb; border: 2px solid #eee;
-            border-radius: 14px; padding: 10px; text-align: center;
-        }
-        .action-wrap .btn { width: 100%; max-width: none; margin: 0 0 4px; font-size: 13px; padding: 10px; }
-        .action-desc { font-size: 11px; color: var(--text-light); font-weight: 400; }
-
-        /* ===== マーク（⭕❌）オーバーレイ ===== */
-        #mark-overlay {
-            position: fixed; top: 50%; left: 50%;
-            transform: translate(-50%, -50%);
-            font-size: 160px; z-index: 1000;
-            pointer-events: none; display: none;
-            filter: drop-shadow(0 8px 24px rgba(0,0,0,0.2));
-        }
-        .mark-show { animation: markPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
-        @keyframes markPop {
-            0%   { opacity: 0; transform: translate(-50%, -50%) scale(0) rotate(-20deg); }
-            60%  { opacity: 1; transform: translate(-50%, -50%) scale(1.1) rotate(5deg); }
-            100% { opacity: 0; transform: translate(-50%, -50%) scale(0.9) rotate(0deg); }
-        }
-
-        /* ===== モーダル（カスタムalert/解説） ===== */
-        #modal-overlay {
-            position: fixed; inset: 0; z-index: 500;
-            background: rgba(0,0,0,0.45); backdrop-filter: blur(4px);
-            display: flex; align-items: center; justify-content: center;
-            padding: 16px; display: none;
-        }
-        #modal-overlay.show { display: flex; animation: fadeOverlay 0.2s; }
-        @keyframes fadeOverlay { from { opacity: 0; } to { opacity: 1; } }
-        #modal-box {
-            background: white; border-radius: 22px;
-            padding: 28px 24px; max-width: 440px; width: 100%;
-            box-shadow: 0 24px 60px rgba(0,0,0,0.25);
-            text-align: center;
-            animation: modalSlide 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
-        }
-        @keyframes modalSlide {
-            from { transform: scale(0.7) translateY(30px); opacity: 0; }
-            to   { transform: scale(1) translateY(0); opacity: 1; }
-        }
-        #modal-icon { font-size: 56px; margin-bottom: 10px; }
-        #modal-title { font-size: 20px; font-weight: 900; color: var(--primary); margin-bottom: 8px; }
-        #modal-body  { font-size: 14px; color: var(--text); line-height: 1.7; margin-bottom: 18px; white-space: pre-wrap; }
-        #modal-close { /* uses .btn */ }
-
-        /* ===== 解説パネル ===== */
-        .explanation-panel {
-            background: linear-gradient(135deg, #f0fff8, #e8f5ff);
-            border: 2px solid var(--accent2); border-radius: 14px;
-            padding: 14px; margin: 10px 0;
-            text-align: left; display: none;
-            animation: slideUp 0.3s ease;
-        }
-        .explanation-panel.show { display: block; }
-        .exp-title { font-weight: 900; color: var(--accent2-dark); font-size: 14px; margin-bottom: 6px; }
-        .exp-body  { font-size: 13px; color: var(--text); line-height: 1.7; }
-        .exp-wrong { background: linear-gradient(135deg, #fff0f0, #ffe8e8); border-color: #ff7675; }
-        .exp-wrong .exp-title { color: #d63031; }
-
-        /* ===== ふりかえりカード ===== */
-        .review-card {
-            background: linear-gradient(135deg, #fff9e6, #fff3cc);
-            border: 2px solid var(--accent3); border-radius: 16px;
-            padding: 16px; margin: 12px 0; text-align: left;
-        }
-        .review-title { font-size: 15px; font-weight: 900; color: #a0620a; margin-bottom: 10px; text-align: center; }
-        .review-item { display: flex; gap: 8px; margin-bottom: 7px; font-size: 13px; align-items: flex-start; }
-        .review-item-icon { font-size: 16px; flex-shrink: 0; }
-        .review-item-text { line-height: 1.5; }
-
-        /* ===== バッジ ===== */
-        .badge-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-top: 14px; }
-        .badge-item {
-            background: #f8f9fa; border: 2px solid #dfe6e9;
-            padding: 14px 10px; border-radius: 14px; font-size: 13px;
-            font-weight: 700; text-align: center;
-            transition: transform 0.15s;
-        }
-        .badge-item:hover { transform: scale(1.04); }
-        .badge-owned { background: linear-gradient(135deg, #fff9e6, #ffeaa7); border-color: var(--accent3); color: #7d5200; }
-        .badge-desc { font-size: 11px; color: var(--text-light); margin-top: 5px; font-weight: 400; }
-        .badge-progress { color: var(--primary); font-weight: 700; }
-
-        /* ===== 紙吹雪 ===== */
-        #confetti-container {
-            position: fixed; inset: 0; pointer-events: none;
-            z-index: 900; overflow: hidden;
-        }
-        .confetti-piece {
-            position: absolute; width: 10px; height: 12px;
-            border-radius: 2px;
-            animation: confettiFall linear forwards;
-        }
-        @keyframes confettiFall {
-            0%   { transform: translateY(-20px) rotate(0deg); opacity: 1; }
-            100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
-        }
-
-        /* ===== レスポンシブ調整 ===== */
-        @media (max-width: 480px) {
-            #app-container { padding: 16px 12px; }
-            h1 { font-size: 18px; }
-            .slot { width: 100px; font-size: 11px; }
-            .action-grid { grid-template-columns: 1fr; }
-            .btn { font-size: 14px; padding: 13px 18px; }
-        }
-    </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#fff8ed">
+  <title>公民くん｜くらしと政治の学習マップ</title>
+  <style>
+    :root{--ink:#263238;--sub:#617078;--paper:#fffdf8;--bg:#fff6e8;--line:#e7d8c4;--orange:#eb5e28;--orange2:#b83c12;--blue:#1769aa;--blue2:#0c4d80;--green:#087f5b;--green2:#075e45;--purple:#6941c6;--yellow:#ffd166;--red:#c92a2a;--shadow:0 10px 28px #70451b18;--r:20px}
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:radial-gradient(circle at 10% 0,#fff 0,transparent 30%),linear-gradient(145deg,var(--bg),#f7f3ff);color:var(--ink);font-family:"BIZ UDPGothic","Yu Gothic",Meiryo,sans-serif;line-height:1.65;min-height:100vh}
+    button{font:inherit}button:focus-visible,[tabindex]:focus-visible{outline:4px solid #ffd43b;outline-offset:3px}
+    .shell{width:min(1040px,100%);margin:auto;padding:12px 14px 48px}
+    header{position:sticky;top:0;z-index:20;background:#fffdf8ee;backdrop-filter:blur(10px);border:2px solid var(--line);border-top:0;border-radius:0 0 22px 22px;padding:10px 14px;box-shadow:0 7px 20px #5f3a1512}
+    .head-row{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{display:flex;align-items:center;gap:10px}.brand-mark{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--orange);color:#fff;font-size:25px;box-shadow:0 4px 0 var(--orange2)}
+    h1{font-size:clamp(18px,3vw,25px);line-height:1.2;margin:0;color:var(--orange2)}.tagline{font-size:12px;color:var(--sub);font-weight:700}
+    .head-actions{display:flex;gap:7px}.icon-btn{border:2px solid var(--line);background:#fff;border-radius:12px;min-width:44px;min-height:44px;cursor:pointer;font-weight:800;color:var(--ink)}.icon-btn:hover{border-color:var(--orange)}
+    .status{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;margin-top:9px}.rank{font-size:12px;font-weight:900;color:var(--orange2);white-space:nowrap}.xp-track{height:10px;background:#eee4d8;border-radius:99px;overflow:hidden}.xp-fill{height:100%;width:0;background:linear-gradient(90deg,var(--orange),var(--yellow));transition:width .4s}.xp-text{font-size:12px;font-weight:900;color:var(--sub)}
+    main{padding-top:16px}.screen{display:none}.screen.active{display:block;animation:up .25s ease}@keyframes up{from{opacity:.2;transform:translateY(8px)}}
+    .hero{background:linear-gradient(135deg,#fff,#fff1dc);border:2px solid var(--line);border-radius:var(--r);padding:clamp(18px,4vw,32px);box-shadow:var(--shadow);display:grid;grid-template-columns:1.4fr .6fr;gap:18px;align-items:center}.eyebrow{display:inline-flex;background:#ffe3d2;color:var(--orange2);border-radius:99px;padding:4px 12px;font-size:13px;font-weight:900}.hero h2{font-size:clamp(24px,5vw,38px);line-height:1.25;margin:9px 0;color:#3f3025}.hero p{margin:0;color:var(--sub);font-weight:700}.hero-visual{font-size:clamp(72px,13vw,130px);text-align:center;filter:drop-shadow(0 8px 0 #f0d4aa)}
+    .continue{margin-top:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.btn{border:0;border-radius:14px;padding:12px 18px;min-height:48px;cursor:pointer;font-weight:900;color:#fff;background:var(--blue);box-shadow:0 4px 0 var(--blue2);transition:.12s transform,.12s box-shadow}.btn:hover{transform:translateY(1px);box-shadow:0 3px 0 var(--blue2)}.btn:active{transform:translateY(4px);box-shadow:none}.btn.orange{background:var(--orange);box-shadow:0 4px 0 var(--orange2)}.btn.green{background:var(--green);box-shadow:0 4px 0 var(--green2)}.btn.purple{background:var(--purple);box-shadow:0 4px 0 #452394}.btn.light{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:0 3px 0 var(--line)}.btn.danger{background:#fff;color:var(--red);border:2px solid #ffc9c9;box-shadow:0 3px 0 #ffc9c9}.btn.small{min-height:40px;padding:8px 13px;font-size:13px}.btn[disabled]{opacity:.48;cursor:not-allowed;transform:none;box-shadow:none}
+    .section-head{display:flex;justify-content:space-between;align-items:end;gap:10px;margin:28px 2px 12px}.section-head h2{margin:0;font-size:22px}.section-head p{margin:0;color:var(--sub);font-size:13px;font-weight:700}
+    .unit-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.unit-card{position:relative;text-align:left;border:2px solid var(--line);background:#fff;border-radius:18px;padding:16px;min-height:178px;cursor:pointer;box-shadow:0 5px 0 #eadac5;transition:.16s}.unit-card:hover{transform:translateY(-3px);border-color:var(--unit);box-shadow:0 8px 0 color-mix(in srgb,var(--unit) 20%,#eadac5)}.unit-card.done{border-color:var(--green)}.unit-top{display:flex;justify-content:space-between;align-items:center}.unit-no{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:var(--unit);color:#fff;font-weight:900}.unit-state{font-size:12px;font-weight:900;color:var(--sub)}.unit-card h3{margin:10px 0 4px;font-size:17px}.unit-card p{margin:0;color:var(--sub);font-size:13px}.mini-progress{height:7px;background:#eee;border-radius:99px;overflow:hidden;margin-top:13px}.mini-progress span{display:block;height:100%;background:var(--unit)}
+    .challenge-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.challenge{border:2px solid var(--line);background:#fff;border-radius:18px;padding:16px;box-shadow:var(--shadow)}.challenge .big{font-size:42px}.challenge h3{margin:4px 0}.challenge p{font-size:13px;color:var(--sub);min-height:44px}.challenge .btn{width:100%}
+    .today{border:2px dashed #c9b8e8;background:#faf7ff;border-radius:18px;padding:16px;display:flex;justify-content:space-between;align-items:center;gap:14px}.today strong{color:var(--purple)}
+    .page-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}.page-head h2{margin:0;font-size:clamp(20px,4vw,28px)}.back{border:2px solid var(--line);background:#fff;border-radius:12px;width:46px;height:46px;cursor:pointer;font-size:20px}.crumb{font-size:12px;color:var(--sub);font-weight:800}
+    .lesson-layout{display:grid;grid-template-columns:220px 1fr;gap:14px}.lesson-nav{border:2px solid var(--line);background:#fff;border-radius:18px;padding:10px;height:max-content;position:sticky;top:112px}.lesson-step{width:100%;border:0;background:transparent;text-align:left;border-radius:12px;padding:11px;cursor:pointer;color:var(--sub);font-weight:800}.lesson-step.current{background:#fff0df;color:var(--orange2)}.lesson-step.complete::after{content:" ✓";color:var(--green)}
+    .panel{border:2px solid var(--line);background:var(--paper);border-radius:var(--r);padding:clamp(17px,4vw,28px);box-shadow:var(--shadow)}.panel h3{font-size:23px;margin:0 0 7px}.lead{color:var(--sub);font-weight:700;margin-top:0}.concepts{display:grid;gap:10px;margin:18px 0}.concept{border-left:7px solid var(--c,var(--blue));background:#fff;border-radius:12px;padding:13px 15px;box-shadow:0 2px 8px #0000000b}.concept b{color:var(--c,var(--blue));font-size:17px}.concept p{margin:3px 0 0;font-size:14px}.key{display:inline-block;background:#fff3bf;border-radius:6px;padding:0 5px;font-weight:900}.note{background:#edf7ff;border:2px solid #b8dcf7;border-radius:14px;padding:13px;margin:14px 0;font-size:14px}.think{background:#f3f0ff;border-color:#d0bfff}.warning{background:#fff5f5;border-color:#ffc9c9}.step-actions{display:flex;justify-content:space-between;gap:8px;margin-top:20px;flex-wrap:wrap}
+    .question-count{font-size:13px;font-weight:900;color:var(--purple)}.question{font-size:clamp(18px,3vw,23px);font-weight:900;margin:10px 0 16px}.options{display:grid;gap:9px}.option{width:100%;text-align:left;border:2px solid #dce3e7;background:#fff;border-radius:14px;padding:13px;min-height:52px;cursor:pointer;font-weight:800}.option:hover:not([disabled]){border-color:var(--blue);background:#f2f9ff}.option.correct{border-color:var(--green);background:#e6fcf5}.option.wrong{border-color:var(--red);background:#fff0f0}.feedback{display:none;border-radius:14px;padding:14px;margin-top:14px;font-weight:700}.feedback.show{display:block}.feedback.ok{background:#e6fcf5;border:2px solid #96f2d7}.feedback.ng{background:#fff4e6;border:2px solid #ffd8a8}.feedback b{display:block;font-size:17px}.result-ring{display:grid;place-items:center;width:130px;height:130px;margin:10px auto;border-radius:50%;background:conic-gradient(var(--green) var(--score),#eee 0);position:relative}.result-ring::after{content:"";position:absolute;inset:12px;background:#fff;border-radius:50%}.result-ring span{z-index:1;font-size:27px;font-weight:900}.result{text-align:center}.result h3{font-size:27px}.result-list{text-align:left;display:grid;gap:8px;margin:18px 0}.result-item{background:#fff;border:2px solid var(--line);border-radius:12px;padding:10px;font-size:14px}
+    .game-shell{max-width:780px;margin:auto}.game-card{border:2px solid var(--line);background:#fff;border-radius:20px;padding:clamp(16px,4vw,26px);box-shadow:var(--shadow)}.game-info{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:13px}.pill{display:inline-flex;border-radius:99px;padding:4px 11px;background:#f1edff;color:var(--purple);font-size:12px;font-weight:900}.case{background:linear-gradient(135deg,#fff3e7,#fff);border:2px solid #ffd8b8;border-radius:16px;padding:16px;font-size:18px;font-weight:900;margin-bottom:14px}.sequence{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:13px 0}.slot{min-height:90px;border:3px dashed #bdc6ca;border-radius:14px;display:grid;place-items:center;text-align:center;padding:8px;color:var(--sub);font-size:13px}.slot.filled{border-style:solid;border-color:var(--green);background:#edfff8;color:var(--ink)}.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.game-choice{border:2px solid #ddd;background:#fff;border-radius:13px;padding:11px;cursor:pointer;font-weight:800;min-height:50px}.game-choice:hover:not([disabled]){border-color:var(--orange);background:#fff8f0}.game-choice.selected{opacity:.45}.game-choice.correct{border-color:var(--green);background:#e6fcf5}.game-choice.wrong{border-color:var(--red);background:#fff0f0}.score-dots{display:flex;gap:6px}.dot{width:18px;height:18px;border-radius:50%;background:#e2e8ea}.dot.ok{background:var(--green)}.dot.ng{background:#ff8787}
+    .relation{font-size:20px;text-align:center;background:#f8f6ff;border-radius:14px;padding:15px;margin:12px 0;font-weight:900}.relation .from,.relation .to{color:var(--purple)}
+    .profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.stat-card{background:#fff;border:2px solid var(--line);border-radius:17px;padding:17px}.stat-num{font-size:30px;font-weight:900;color:var(--orange2)}.badge-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.badge{border:2px solid var(--line);background:#f7f7f7;border-radius:15px;text-align:center;padding:13px;color:var(--sub)}.badge.owned{background:#fff8db;border-color:#f1c232;color:#654b00}.badge-icon{font-size:33px}.badge b{display:block}.badge small{font-size:11px}
+    dialog{border:0;border-radius:20px;box-shadow:0 25px 80px #0006;width:min(460px,calc(100% - 28px));padding:24px;text-align:center}dialog::backdrop{background:#17202599;backdrop-filter:blur(3px)}dialog h2{margin:4px 0;color:var(--orange2)}dialog p{white-space:pre-line}.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,100px);opacity:0;background:#263238;color:#fff;border-radius:99px;padding:11px 20px;font-weight:800;z-index:60;transition:.25s;box-shadow:0 8px 30px #0004}.toast.show{transform:translate(-50%,0);opacity:1}.confetti{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}.piece{position:absolute;top:-20px;width:10px;height:14px;animation:fall 1.7s linear forwards}@keyframes fall{to{transform:translateY(110vh) rotate(680deg)}}
+    @media(max-width:760px){.hero{grid-template-columns:1fr}.hero-visual{display:none}.unit-grid,.challenge-grid{grid-template-columns:1fr 1fr}.lesson-layout{grid-template-columns:1fr}.lesson-nav{position:static;display:flex;overflow:auto}.lesson-step{min-width:125px;text-align:center}.profile-grid{grid-template-columns:1fr}.badge-grid{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:500px){.shell{padding-inline:8px}header{padding-inline:10px}.tagline{display:none}.unit-grid,.challenge-grid{grid-template-columns:1fr}.sequence{grid-template-columns:1fr}.slot{min-height:60px}.cards{grid-template-columns:1fr}.head-actions .text{display:none}.today{align-items:flex-start;flex-direction:column}.status{grid-template-columns:auto 1fr}.xp-text{display:none}.badge-grid{grid-template-columns:1fr 1fr}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+  </style>
 </head>
 <body>
-
-<div id="app-container">
-    <h1>✨ 君が創る！みんなの街と未来 ✨</h1>
-
-    <div id="status-bar">
-        <div class="status-item">👑 <span id="ui-rank" class="val">見習い市民</span></div>
-        <div class="status-item">⭐ EXP: <span id="ui-score" class="val">0</span></div>
-        <div id="xp-bar-wrap" style="width:100%;"><div id="xp-bar-fill" style="width:0%;"></div></div>
+<div class="shell">
+  <header>
+    <div class="head-row">
+      <div class="brand"><div class="brand-mark">🏛️</div><div><h1>公民くん</h1><div class="tagline">くらしと政治の学習マップ</div></div></div>
+      <div class="head-actions"><button class="icon-btn" id="soundBtn" type="button" aria-label="音を切り替える">🔊</button><button class="icon-btn" type="button" onclick="showProfile()" aria-label="学習記録"><span class="text">記録 </span>🏅</button></div>
     </div>
+    <div class="status"><div class="rank" id="rank">見習い市民</div><div class="xp-track" aria-label="経験値"><div class="xp-fill" id="xpFill"></div></div><div class="xp-text"><span id="xp">0</span> EXP</div></div>
+  </header>
+  <main>
+    <section id="home" class="screen active">
+      <div class="hero"><div><span class="eyebrow">小学6年 社会・公民</span><h2>くらしの中から、<br>政治のしくみを見つけよう。</h2><p>6つのミッションで基礎を学び、3つのチャレンジで知識を使います。</p><div class="continue"><button class="btn orange" id="continueBtn" type="button">学習をはじめる</button><span id="continueText" class="crumb"></span></div></div><div class="hero-visual" aria-hidden="true">🗳️</div></div>
+      <div class="section-head"><div><h2>📍 公民の学習マップ</h2><p>「知る → 確かめる → 使う」の順で進もう</p></div><div class="pill" id="mapProgress">0 / 6 クリア</div></div>
+      <div class="unit-grid" id="unitGrid"></div>
+      <div class="section-head"><div><h2>🎮 知識を使うチャレンジ</h2><p>何度でも挑戦できます</p></div></div>
+      <div class="challenge-grid">
+        <article class="challenge"><div class="big">🏘️</div><h3>まちの課題解決</h3><p>住民・議会・行政の動きを順序立てます。</p><button class="btn green" onclick="startQuest()">挑戦する</button></article>
+        <article class="challenge"><div class="big">🛡️</div><h3>権利と義務</h3><p>場面に結び付く権利や義務を選びます。</p><button class="btn purple" onclick="startRights()">挑戦する</button></article>
+        <article class="challenge"><div class="big">⚖️</div><h3>三権チェック</h3><p>三つの機関が互いに抑え合う関係を見抜きます。</p><button class="btn" onclick="startRelations()">挑戦する</button></article>
+      </div>
+      <div class="section-head"><div><h2>🔁 今日の復習</h2><p>間違えた問題を優先して出題</p></div></div>
+      <div class="today"><div><strong id="reviewTitle">まずは学習マップに挑戦しよう</strong><div class="crumb" id="reviewDesc">間違えた問題は自動で記録されます。</div></div><button class="btn light" id="reviewBtn" onclick="startReview()" disabled>苦手を復習</button></div>
+    </section>
 
-    <div id="message-area" class="msg-info">モードを選んでゲームを始めよう！</div>
+    <section id="lesson" class="screen">
+      <div class="page-head"><button class="back" onclick="goHome()" aria-label="ホームへ">←</button><div><div class="crumb" id="lessonCrumb"></div><h2 id="lessonTitle"></h2></div></div>
+      <div class="lesson-layout"><nav class="lesson-nav" aria-label="学習の段階"><button class="lesson-step current" id="navLearn" onclick="renderLessonLearn()">① 大切なこと</button><button class="lesson-step" id="navQuiz" onclick="openLessonQuiz()">② 確認問題</button><button class="lesson-step" id="navResult" disabled>③ 結果</button></nav><div class="panel" id="lessonPanel"></div></div>
+    </section>
 
-    <!-- ===================== ホーム ===================== -->
-    <div id="screen-home" class="screen active-screen">
-        <div class="mode-cards">
-            <div class="mode-card" onclick="startQNKS()">
-                <div class="mode-icon">🔍</div>
-                <div class="mode-info">
-                    <div class="mode-title">QNKS 街づくりクエスト</div>
-                    <div class="mode-desc">課題発見→解決策の手順を正しく組み立てよう！</div>
-                </div>
-            </div>
-            <div class="mode-card" onclick="startRightsBattle()">
-                <div class="mode-icon">🛡️</div>
-                <div class="mode-info">
-                    <div class="mode-title">権利と義務 カードバトル</div>
-                    <div class="mode-desc">場面に合った権利・義務を選ぼう！全5問</div>
-                </div>
-            </div>
-            <div class="mode-card" onclick="startPowerBalance()">
-                <div class="mode-icon">⚖️</div>
-                <div class="mode-info">
-                    <div class="mode-title">三権分立 パワーバランス</div>
-                    <div class="mode-desc">国会・内閣・裁判所のバランスを10ターン保て！</div>
-                </div>
-            </div>
-        </div>
-        <hr style="border: 1px dashed var(--border); margin: 14px 0;">
-        <button class="btn btn-gray btn-sm" onclick="showProfile()">🏅 マイページ（バッジコレクション）</button>
-    </div>
+    <section id="game" class="screen"><div class="game-shell"><div class="page-head"><button class="back" onclick="goHome()">←</button><div><div class="crumb">知識を使うチャレンジ</div><h2 id="gameTitle"></h2></div></div><div class="game-card" id="gamePanel"></div></div></section>
 
-    <!-- ===================== プロフィール ===================== -->
-    <div id="screen-profile" class="screen">
-        <h2>🏅 マイページ</h2>
-        <p style="text-align:center; font-size:13px; color:var(--text-light); margin-bottom:6px;">ゲームをプレイしてバッジを集めよう！</p>
-        <div id="badge-area" class="badge-grid"></div>
-        <div style="text-align:center; margin-top:18px;">
-            <button class="btn btn-gray btn-sm" onclick="goHome()">🏠 ホームに戻る</button>
-        </div>
-    </div>
-
-    <!-- ===================== QNKS ===================== -->
-    <div id="screen-qnks" class="screen">
-        <h2>🔍 QNKS 街づくりクエスト</h2>
-        <div id="qnks-diff" class="difficulty-badge">難易度: ★☆☆</div>
-        <div id="qnks-q" class="qnks-question"></div>
-        <p style="font-size:13px; color:var(--text-light); text-align:center; margin:4px 0 10px;">カードを選んで、解決までの正しい手順を作ろう！</p>
-        <div class="slot-container">
-            <div id="slot0" class="slot">ステップ１</div>
-            <div class="arrow">→</div>
-            <div id="slot1" class="slot">ステップ２</div>
-            <div class="arrow">→</div>
-            <div id="slot2" class="slot">ステップ３</div>
-        </div>
-        <div id="qnks-cards" class="card-container"></div>
-        <div id="qnks-explanation" class="explanation-panel"></div>
-        <div style="text-align:center;">
-            <button class="btn btn-green btn-sm" onclick="checkQNKS()">✅ 解決策を発動！</button>
-            <button class="btn btn-orange btn-sm" onclick="resetQNKS()">🔄 やり直す</button>
-            <button class="btn btn-gray btn-sm" onclick="goHome()">🏠 戻る</button>
-        </div>
-    </div>
-
-    <!-- ===================== 権利バトル ===================== -->
-    <div id="screen-rights" class="screen">
-        <h2>🛡️ 権利と義務 カードバトル</h2>
-        <div class="rights-score-bar" id="rights-score-bar"></div>
-        <div id="rights-scenario" class="scenario-card"></div>
-        <div id="rights-options" class="rights-options"></div>
-        <div id="rights-explanation" class="explanation-panel"></div>
-        <div style="text-align:center;">
-            <button class="btn btn-gray btn-sm" onclick="goHome()">🏠 途中棄権する</button>
-        </div>
-    </div>
-
-    <!-- ===================== 三権分立 ===================== -->
-    <div id="screen-power" class="screen">
-        <h2>⚖️ 三権分立 パワーバランス</h2>
-        <p style="text-align:center;font-size:13px;color:var(--text-light);">権力が偏らないように<b>10ターン</b>生き残れ！</p>
-        <div id="power-turn" class="power-turn-badge">10</div>
-
-        <div class="meter-box">
-            <div class="meter-label">🏛️ 国会（立法権）<span id="stat-diet" class="meter-status-badge" style="background:#e1a62a;"></span></div>
-            <div class="meter-bg"><div id="meter-diet" class="meter-fill" style="width:33%;background:#fdcb6e;"><span class="meter-fill-label">国会</span></div></div>
-        </div>
-        <div class="meter-box">
-            <div class="meter-label">🏢 内閣（行政権）<span id="stat-cabinet" class="meter-status-badge" style="background:#007a63;"></span></div>
-            <div class="meter-bg"><div id="meter-cabinet" class="meter-fill" style="width:33%;background:#55efc4;"><span class="meter-fill-label">内閣</span></div></div>
-        </div>
-        <div class="meter-box">
-            <div class="meter-label">⚖️ 裁判所（司法権）<span id="stat-court" class="meter-status-badge" style="background:#4834d4;"></span></div>
-            <div class="meter-bg"><div id="meter-court" class="meter-fill" style="width:33%;background:#a29bfe;"><span class="meter-fill-label">裁判所</span></div></div>
-        </div>
-
-        <div class="action-grid">
-            <div class="action-wrap">
-                <button class="btn btn-yellow" onclick="actPower('law')">📜 法律を作る</button>
-                <div class="action-desc">国会↑ / 内閣↓</div>
-            </div>
-            <div class="action-wrap">
-                <button class="btn btn-purple" onclick="actPower('judge')">🔨 違憲審査をする</button>
-                <div class="action-desc">裁判所↑ / 国会↓</div>
-            </div>
-            <div class="action-wrap">
-                <button class="btn btn-green" onclick="actPower('dissolve')">🚪 衆議院を解散</button>
-                <div class="action-desc">内閣↑ / 国会↓</div>
-            </div>
-            <div class="action-wrap">
-                <button class="btn" onclick="actPower('appoint')">👨‍⚖️ 最高裁長官を指名</button>
-                <div class="action-desc">内閣↑ / 裁判所↓</div>
-            </div>
-        </div>
-        <div id="power-explanation" class="explanation-panel" style="display:none;"></div>
-        <div style="text-align:center;">
-            <button class="btn btn-gray btn-sm" onclick="goHome()">🏠 戻る</button>
-        </div>
-    </div>
+    <section id="profile" class="screen">
+      <div class="page-head"><button class="back" onclick="goHome()">←</button><div><div class="crumb">自分の学びを確認</div><h2>🏅 学習記録</h2></div></div>
+      <div class="profile-grid"><div class="stat-card"><div class="crumb">現在のランク</div><div class="stat-num" id="profileRank"></div><p id="profileNext"></p></div><div class="stat-card"><div class="crumb">学習の記録</div><div><b id="profileUnits"></b>　単元クリア</div><div><b id="profileAnswers"></b>　問題に正解</div><div><b id="profileChallenges"></b>　チャレンジ完了</div></div></div>
+      <div class="section-head"><div><h2>コレクション</h2><p>条件を達成すると開きます</p></div></div><div class="badge-grid" id="badgeGrid"></div>
+      <div class="section-head"><div><h2>データ管理</h2><p>この端末のブラウザにだけ保存されます</p></div></div><div class="stat-card"><button class="btn danger small" onclick="confirmReset()">学習記録を最初からにする</button></div>
+    </section>
+  </main>
 </div>
-
-<!-- 判定マーク -->
-<div id="mark-overlay"></div>
-
-<!-- モーダル -->
-<div id="modal-overlay">
-    <div id="modal-box">
-        <div id="modal-icon">🎉</div>
-        <div id="modal-title">タイトル</div>
-        <div id="modal-body">本文</div>
-        <button class="btn" id="modal-close" onclick="closeModal()">OK！</button>
-    </div>
-</div>
-
-<!-- 紙吹雪コンテナ -->
-<div id="confetti-container"></div>
-
+<dialog id="modal"><div id="modalIcon" style="font-size:52px"></div><h2 id="modalTitle"></h2><p id="modalBody"></p><button class="btn orange" onclick="closeModal()">とじる</button></dialog>
+<dialog id="resetDialog"><div style="font-size:48px">⚠️</div><h2>学習記録を消しますか？</h2><p>クリア状況・経験値・バッジがすべて最初に戻ります。この操作は取り消せません。</p><button class="btn danger" onclick="resetData()">消して最初から</button> <button class="btn light" onclick="resetDialog.close()">やめる</button></dialog>
+<div class="toast" id="toast" role="status"></div><div class="confetti" id="confetti"></div>
 <script>
-// ============================================================
-// セーブデータ & バッジシステム
-// ============================================================
-let playerData = {
-    totalScore: 0, qnksClear: 0, powerClear: 0,
-    rightsCorrect: 0, rightsPerfect: false, badges: []
-};
-let previousRank = "";
+  'use strict';
+  const STORAGE_KEY='kouminkun_v3';
+  const DEFAULT={xp:0,units:{},wrongIds:[],answers:0,correct:0,challenges:{quest:0,rights:0,relations:0},badges:[],sound:true,lastUnit:0};
+  let state=loadState(),currentUnit=0,quizIndex=0,quizCorrect=0,quizLog=[],reviewMode=false,currentGame=null,gameIndex=0,gameCorrect=0,gameItems=[],questSelection=[];
 
-const RANKS = [
-    [0,    "見習い市民"],
-    [10,   "関心をもった市民"],
-    [30,   "有権者"],
-    [60,   "政治に参加する市民"],
-    [90,   "駆け出し議員"],
-    [130,  "新人議員"],
-    [170,  "若手議員"],
-    [210,  "中堅議員"],
-    [260,  "ベテラン議員"],
-    [320,  "政務官"],
-    [380,  "副大臣"],
-    [450,  "大臣"],
-    [550,  "内閣総理大臣"]
-];
+  const units=[
+    {icon:'📜',color:'#eb5e28',title:'日本国憲法と三つの原則',short:'国民主権・基本的人権の尊重・平和主義',lead:'政治の土台となる日本国憲法。その中心にある三つの考え方をつかみます。',concepts:[['国民主権','政治のあり方を最終的に決めるのは国民です。選挙で代表者を選ぶことも、その表れです。'],['基本的人権の尊重','すべての人が生まれながらにもつ、人間らしく生きる権利を大切にします。'],['平和主義','戦争を二度と起こさない決意のもと、戦争を放棄し、世界の平和を願います。'],['天皇の地位','天皇は日本国と日本国民統合の「象徴」です。政治について決める権限はもちません。']],think:'学校や学級で「みんなの考えを生かして決める」場面は、国民主権とどこが似ているでしょう。',questions:[
+      q('u0q0','日本の政治のあり方を最終的に決めるのはだれですか。',['国民','内閣総理大臣','天皇'],0,'国民主権では、政治のあり方を最終的に決めるのは国民です。'),
+      q('u0q1','「すべての人が人間らしく生きる権利を大切にする」原則はどれですか。',['平和主義','基本的人権の尊重','国民主権'],1,'基本的人権は、すべての人が生まれながらにもつ大切な権利です。'),
+      q('u0q2','日本国憲法で、天皇はどのような地位とされていますか。',['政治の最高責任者','国会の議長','日本国と日本国民統合の象徴'],2,'天皇は象徴であり、政治について決める権限はもちません。'),
+      q('u0q3','戦争を放棄し、世界の平和を願う考え方はどれですか。',['平和主義','地方自治','議院内閣制'],0,'平和主義は日本国憲法の三原則の一つです。')]},
+    {icon:'🛡️',color:'#6941c6',title:'基本的人権と国民の義務',short:'自由・平等・生活を守る権利と三つの義務',lead:'権利は、自分だけでなく、すべての人に保障されています。権利と義務を場面に結び付けます。',concepts:[['自由に生きる権利','考えを表す自由、信仰の自由、職業を選ぶ自由などがあります。'],['平等に生きる権利','人種・信条・性別・社会的身分などによって差別されない権利です。'],['生活を守る権利','健康で文化的な最低限度の生活、教育を受けること、働くことなどに関わります。'],['国民の三つの義務','子どもに普通教育を受けさせる義務、勤労の義務、納税の義務です。']],think:'自分の権利を大切にすることと、ほかの人の権利を大切にすることは、なぜ両方必要なのでしょう。',questions:[
+      q('u1q0','国民の三つの義務に入らないものはどれですか。',['納税の義務','投票の義務','勤労の義務'],1,'投票は大切な政治参加ですが、日本では「国民の三つの義務」には含まれません。'),
+      q('u1q1','だれもが法の下で同じように扱われることに関わる権利はどれですか。',['平等権','請願権','財産権'],0,'平等権は、不合理な差別を受けないことを保障します。'),
+      q('u1q2','子どもがもつのは「教育を受ける権利」です。子どもに普通教育を受けさせる義務を負うのはだれですか。',['子ども自身','保護する人','裁判所'],1,'保護する人には、子どもに普通教育を受けさせる義務があります。'),
+      q('u1q3','自分の意見を発表することに最も関わる権利はどれですか。',['表現の自由','納税の義務','生存権'],0,'表現の自由は大切ですが、他人の人権を傷つけてよいわけではありません。')]},
+    {icon:'⚖️',color:'#1769aa',title:'国会・内閣・裁判所',short:'三権分立と、互いに抑え合うしくみ',lead:'一つの機関に権力が集中しないよう、国の働きを三つに分けています。',concepts:[['国会（立法）','国の唯一の立法機関。法律をつくり、予算を議決し、内閣総理大臣を指名します。'],['内閣（行政）','法律や予算にもとづいて政治を進めます。内閣総理大臣と国務大臣で組織されます。'],['裁判所（司法）','法にもとづいて争いを解決します。法律などが憲法に違反していないか審査できます。'],['三権分立','国会・内閣・裁判所が分担し、互いに抑え合うことで、国民の権利を守ります。']],think:'もし法律をつくる人と、法律を実行する人と、裁判をする人がすべて同じだったら、何が心配でしょう。',questions:[
+      q('u2q0','法律をつくる国の機関はどこですか。',['国会','内閣','裁判所'],0,'国会は国の唯一の立法機関です。'),
+      q('u2q1','法律や予算にもとづいて政治を進める機関はどこですか。',['裁判所','内閣','国会'],1,'行政を担当する内閣が、実際の政治を進めます。'),
+      q('u2q2','内閣総理大臣を指名するのはどこですか。',['国民が直接指名する','最高裁判所','国会'],2,'国会が国会議員の中から内閣総理大臣を指名します。'),
+      q('u2q3','法律などが憲法に違反していないかを審査できるのはどこですか。',['裁判所','内閣','都道府県議会'],0,'裁判所は違憲審査権をもちます。')]},
+    {icon:'🗳️',color:'#087f5b',title:'選挙と政治参加',short:'代表者を選び、声を政治に届ける',lead:'選挙は国民主権を具体的な形にする大切なしくみです。投票以外の参加も見ていきます。',concepts:[['選挙','国民が、自分たちの代表者を選びます。選挙権は満18歳以上の日本国民に認められています。'],['選挙の原則','普通選挙・平等選挙・直接選挙・秘密選挙が大切にされています。'],['国会の二院制','衆議院と参議院の二つで慎重に話し合います。意見が異なるとき、衆議院の優越が認められる場合があります。'],['さまざまな政治参加','請願、住民運動、意見を伝えること、政治について調べ話し合うことも参加につながります。']],think:'18歳になるまでにもできる政治参加には、どのようなものがあるでしょう。',questions:[
+      q('u3q0','現在、国政選挙で投票できるのは満何歳以上の日本国民ですか。',['16歳','18歳','20歳'],1,'選挙権年齢は満18歳以上です。'),
+      q('u3q1','だれに投票したかを他人に知られないようにする原則はどれですか。',['秘密選挙','平等選挙','間接選挙'],0,'秘密選挙により、投票の自由が守られます。'),
+      q('u3q2','国会を構成する二つの議院の組み合わせはどれですか。',['衆議院と参議院','国会と内閣','都道府県議会と市議会'],0,'国会は衆議院と参議院からなる二院制です。'),
+      q('u3q3','小学生にもできる政治参加として最も適切なものはどれですか。',['選挙で投票する','地域の課題を調べ、意見を伝える','法律を成立させる'],1,'課題を調べ、話し合い、意見を届けることも政治参加の一歩です。')]},
+    {icon:'🏘️',color:'#9c5a13',title:'地方自治とまちづくり',short:'住民に身近な政治と、地方公共団体',lead:'都道府県や市区町村は、地域の実情に合った仕事を住民の意思にもとづいて進めます。',concepts:[['地方公共団体','都道府県と市区町村があります。福祉、教育、ごみ処理、防災など、身近な仕事を担います。'],['首長と議会','知事・市区町村長と地方議会の議員は、それぞれ住民が直接選びます。'],['条例と予算','地方議会は地域のきまりである条例を制定し、予算を議決します。首長は仕事を実行します。'],['住民の参加','住民には、条例の制定・改廃などを求める直接請求の制度があります。']],think:'自分の地域で、地方公共団体が行っている仕事を三つ見つけてみましょう。',questions:[
+      q('u4q0','市長を選ぶのはだれですか。',['市議会議員だけ','その市の住民','内閣総理大臣'],1,'首長は、住民が直接選挙で選びます。'),
+      q('u4q1','地域のきまりである条例を制定するのはどこですか。',['地方議会','裁判所','内閣'],0,'地方議会は条例を制定し、予算を議決します。'),
+      q('u4q2','市区町村の仕事として最も身近なものはどれですか。',['外国との条約を結ぶ','ごみの収集や処理をする','国の法律を制定する'],1,'ごみ処理、福祉、教育、防災などは地方公共団体の大切な仕事です。'),
+      q('u4q3','知事と都道府県議会議員について正しい説明はどれですか。',['どちらも住民が直接選ぶ','議員が知事を指名する','国会がどちらも選ぶ'],0,'地方では、首長と議員をそれぞれ住民が直接選びます。')]},
+    {icon:'💴',color:'#b7791f',title:'税金とわたしたちのくらし',short:'みんなで負担し、社会を支えるお金',lead:'税金がどのように集められ、何に使われるのかを、身近なくらしと結び付けます。',concepts:[['税金の役割','学校、道路、消防、警察、医療や福祉など、みんなに必要な仕事やサービスを支えます。'],['国税と地方税','国に納める国税と、都道府県や市区町村に納める地方税があります。'],['予算','税金などの収入を見積もり、何に使うかを計画したものです。国の予算は国会が議決します。'],['よりよい社会へ','使えるお金には限りがあります。必要性、公平さ、将来への影響を考えて選ぶことが大切です。']],think:'地域の予算が限られているとしたら、何を優先しますか。理由も考えてみましょう。',questions:[
+      q('u5q0','税金で支えられているものとして最も適切なものはどれですか。',['公立学校や消防','個人だけの買い物','友達への誕生日プレゼント'],0,'税金は、みんなの生活に必要な公共の仕事やサービスに使われます。'),
+      q('u5q1','国の予算を議決するのはどこですか。',['国会','内閣だけ','最高裁判所'],0,'内閣が予算案を作成し、国会が審議して議決します。'),
+      q('u5q2','税金の使い道を考えるときに大切なことはどれですか。',['一人の希望だけで決める','必要性や公平さを考える','使える額を考えない'],1,'限られた予算を、必要性や公平さ、将来への影響から考えます。'),
+      q('u5q3','都道府県や市区町村に納める税を何といいますか。',['関税','地方税','国債'],1,'地方税は地方公共団体の仕事を支えます。')]}
+  ];
 
-function getRank(score) {
-    let rank = RANKS[0][1];
-    for (const [min, name] of RANKS) { if (score >= min) rank = name; }
-    return rank;
-}
-function getRankInfo(score) {
-    let idx = 0;
-    for (let i = 0; i < RANKS.length; i++) { if (score >= RANKS[i][0]) idx = i; }
-    const current = RANKS[idx];
-    const next = RANKS[idx + 1];
-    const progress = next ? (score - current[0]) / (next[0] - current[0]) : 1;
-    return { name: current[1], progress: Math.min(progress, 1), nextName: next ? next[1] : null, nextScore: next ? next[0] : null };
-}
+  const rightsCases=[
+    q('g_r0','病気や失業などで生活に困ったとき、人間らしい生活を国に求める。',['生存権','表現の自由','納税の義務'],0,'健康で文化的な最低限度の生活を保障する生存権に関わります。'),
+    q('g_r1','自分の考えを新聞やインターネットで発表する。',['勤労の義務','表現の自由','平等権'],1,'意見や考えを伝えることは表現の自由に関わります。ただし、他人の人権も尊重します。'),
+    q('g_r2','子どもに普通教育を受けさせる。',['保護する人の義務','子どもの納税義務','裁判所の義務'],0,'子どもには教育を受ける権利があり、保護する人には普通教育を受けさせる義務があります。'),
+    q('g_r3','国や地方公共団体の仕事を支えるために税金を納める。',['参政権','納税の義務','請願権'],1,'納税は国民の三つの義務の一つです。'),
+    q('g_r4','性別や出身などを理由に、不合理な差別をされない。',['平等権','勤労の権利','秘密選挙'],0,'法の下の平等に関わる権利です。'),
+    q('g_r5','選挙で自分たちの代表者を選ぶ。',['参政権','生存権','教育を受ける権利'],0,'政治に参加する権利を参政権といいます。'),
+    q('g_r6','自分の希望に応じて職業を選ぶ。',['職業選択の自由','納税の義務','平和主義'],0,'職業選択の自由は、自由に生きる権利の一つです。'),
+    q('g_r7','安心して学べるよう、学校教育を受ける。',['教育を受ける権利','教育を受けさせる義務','勤労の義務'],0,'子ども本人には教育を受ける権利があります。')
+  ];
+  const relationCases=[
+    q('g_s0','国会が、国会議員の中から内閣総理大臣を選ぶ関係は？',['国会 → 内閣：内閣総理大臣の指名','内閣 → 国会：衆議院の解散','裁判所 → 国会：違憲審査'],0,'国会は国会議員の中から内閣総理大臣を指名します。'),
+    q('g_s1','内閣が国会に対してもつ働きは？',['裁判官の弾劾裁判','衆議院の解散','法律の違憲審査'],1,'内閣は衆議院を解散することができます。'),
+    q('g_s2','裁判所が国会や内閣の働きを確かめる力は？',['違憲審査権','予算議決権','条例制定権'],0,'裁判所は、法律や命令などが憲法に違反していないか審査できます。'),
+    q('g_s3','国会が裁判官を辞めさせるかどうか裁くしくみは？',['国民審査','弾劾裁判','内閣不信任決議'],1,'国会は弾劾裁判所を設け、罷免の訴追を受けた裁判官を裁判します。'),
+    q('g_s4','衆議院が内閣の政治を信任できないと示す決議は？',['内閣不信任決議','違憲判決','条例の制定'],0,'内閣不信任決議は、国会が内閣をチェックするしくみの一つです。'),
+    q('g_s5','国民が最高裁判所の裁判官を直接チェックする制度は？',['住民投票','国民審査','直接請求'],1,'最高裁判所裁判官の国民審査は、国民が司法をチェックする制度です。')
+  ];
+  const questCases=[
+    {id:'g_q0',case:'公園に危険な遊具があり、直してほしい。',cards:['住民が市に声を届ける','市議会が予算や方針を話し合う','市の担当部署が修理を行う'],distractors:['裁判所が遊具を修理する'],explain:'身近な地域課題は、住民の声をもとに、地方議会と行政が役割を分担して解決します。'},
+    {id:'g_q1',case:'地域のごみを減らす新しいきまりが必要だ。',cards:['住民や事業者の意見を集める','地方議会が条例を審議する','自治体が条例にもとづき取り組む'],distractors:['国会だけで地域の条例を決める'],explain:'条例は地方議会が制定し、地方公共団体が実行します。'},
+    {id:'g_q2',case:'通学路の交通安全を高めたい。',cards:['保護者や児童が危険箇所を調べる','自治体・警察・学校が対策を検討する','標識や見守りなどの対策を行う'],distractors:['最高裁判所が信号を設置する'],explain:'地域の実情を調べ、関係する機関が連携して具体的な対策を行います。'},
+    {id:'g_q3',case:'国全体で子育て支援の制度を充実させたい。',cards:['国民や団体が課題を伝える','国会が法律や予算を審議する','内閣が制度を実施する'],distractors:['天皇が政策を決定する'],explain:'国の制度は、国会が法律や予算を議決し、内閣が実施します。天皇は政治について決める権限をもちません。'},
+    {id:'g_q4',case:'災害に備え、地域の避難計画を見直したい。',cards:['住民と自治体が危険や課題を確認する','地方議会と自治体が計画や予算を検討する','訓練や避難所整備を行う'],distractors:['裁判所が避難訓練を指揮する'],explain:'防災は住民参加と地方自治が結び付く大切な課題です。'}
+  ];
+  const badges=[
+    {id:'first',icon:'🌱',name:'市民の第一歩',desc:'初めて問題に正解',test:s=>s.correct>=1},
+    {id:'constitution',icon:'📜',name:'憲法ナビ',desc:'憲法の単元をクリア',test:s=>s.units[0]?.cleared},
+    {id:'all_units',icon:'🗺️',name:'公民マスター',desc:'6単元をすべてクリア',test:s=>units.every((_,i)=>s.units[i]?.cleared)},
+    {id:'rights',icon:'🛡️',name:'人権ガーディアン',desc:'権利と義務で全問正解',test:s=>s.challenges.rights>=2},
+    {id:'relations',icon:'⚖️',name:'三権博士',desc:'三権チェックで全問正解',test:s=>s.challenges.relations>=2},
+    {id:'local',icon:'🏘️',name:'まちづくり名人',desc:'課題解決で全問正解',test:s=>s.challenges.quest>=2},
+    {id:'retry',icon:'🔁',name:'学び直し名人',desc:'苦手復習を完了',test:s=>s.reviewClears>=1},
+    {id:'leader',icon:'🏅',name:'未来を創る市民',desc:'1000 EXPに到達',test:s=>s.xp>=1000}
+  ];
+  const ranks=[[0,'見習い市民'],[100,'まちを知る市民'],[250,'考える市民'],[450,'行動する市民'],[700,'公民リーダー'],[1000,'未来を創る市民']];
 
-function updateStatusUI() {
-    const info = getRankInfo(playerData.totalScore);
-    document.getElementById('ui-rank').innerText = info.name;
-    document.getElementById('ui-score').innerText = playerData.totalScore;
-    document.getElementById('xp-bar-fill').style.width = (info.progress * 100) + '%';
-}
+  function q(id,text,options,answer,explain){return{id,text,options,answer,explain}}
+  function freshState(){return JSON.parse(JSON.stringify(DEFAULT))}
+  function loadState(){
+    try{
+      const saved=localStorage.getItem(STORAGE_KEY);
+      if(saved)return mergeState(JSON.parse(saved));
+      const old=JSON.parse(localStorage.getItem('civicsGameData_v2'));
+      if(old){
+        return mergeState({xp:Number(old.totalScore)||0,challenges:{quest:Number(old.qnksClear)||0,rights:old.rightsPerfect?2:(old.rightsCorrect?1:0),relations:Number(old.powerClear)||0}})
+      }
+    }catch(e){}
+    return freshState()
+  }
+  function mergeState(raw){const d=freshState();if(!raw||typeof raw!=='object')return d;return{...d,...raw,units:{...d.units,...(raw.units||{})},challenges:{...d.challenges,...(raw.challenges||{})},wrongIds:Array.isArray(raw.wrongIds)?raw.wrongIds:[],badges:Array.isArray(raw.badges)?raw.badges:[]}}
+  function save(){localStorage.setItem(STORAGE_KEY,JSON.stringify(state));updateHeader();renderHomeMeta()}
+  function rankInfo(){let idx=0;for(let i=0;i<ranks.length;i++)if(state.xp>=ranks[i][0])idx=i;const now=ranks[idx],next=ranks[idx+1];return{name:now[1],progress:next?(state.xp-now[0])/(next[0]-now[0]):1,next}}
+  function updateHeader(){const r=rankInfo();el('rank').textContent=r.name;el('xp').textContent=state.xp;el('xpFill').style.width=(r.progress*100)+'%';el('soundBtn').textContent=state.sound?'🔊':'🔇';el('soundBtn').setAttribute('aria-label',state.sound?'音を切る':'音を出す')}
+  function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));el(id).classList.add('active');scrollTo({top:0,behavior:'smooth'})}
+  function goHome(){showScreen('home');renderHome()}
+  function el(id){return document.getElementById(id)}
+  function escapeHtml(v){return String(v).replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]))}
+  function shuffle(a){a=[...a];for(let i=a.length-1;i;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+  function beep(ok=true){if(!state.sound)return;try{const C=window.AudioContext||window.webkitAudioContext,ctx=beep.ctx||(beep.ctx=new C),o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.type='sine';o.frequency.value=ok?660:220;g.gain.setValueAtTime(.09,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.18);o.start();o.stop(ctx.currentTime+.19)}catch(e){}}
+  function toast(msg){const t=el('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove('show'),2200)}
+  function showModal(icon,title,body){el('modalIcon').textContent=icon;el('modalTitle').textContent=title;el('modalBody').textContent=body;el('modal').showModal()}
+  function closeModal(){el('modal').close()}
+  function confetti(){const box=el('confetti'),colors=['#eb5e28','#ffd166','#087f5b','#6941c6','#1769aa'];for(let i=0;i<45;i++){const p=document.createElement('i');p.className='piece';p.style.left=Math.random()*100+'%';p.style.background=colors[i%colors.length];p.style.animationDelay=Math.random()*.45+'s';p.style.transform=`rotate(${Math.random()*180}deg)`;box.append(p);setTimeout(()=>p.remove(),2300)}}
+  function recordAnswer(item,correct){state.answers++;if(correct){state.correct++;state.wrongIds=state.wrongIds.filter(id=>id!==item.id)}else if(!state.wrongIds.includes(item.id))state.wrongIds.push(item.id)}
+  function award(xp){state.xp+=xp;checkBadges();save()}
+  function checkBadges(){for(const b of badges){if(!state.badges.includes(b.id)&&b.test(state)){state.badges.push(b.id);setTimeout(()=>{confetti();showModal(b.icon,'バッジ獲得！',`${b.name}\n${b.desc}`)},250)}}}
 
-function loadData() {
-    const d = localStorage.getItem("civicsGameData_v2");
-    if (d) playerData = JSON.parse(d);
-    previousRank = getRank(playerData.totalScore);
-    updateStatusUI();
-}
+  function renderHome(){el('unitGrid').innerHTML=units.map((u,i)=>{const d=state.units[i]||{},pct=d.cleared?100:d.best?Math.round(d.best/u.questions.length*100):0;return`<button class="unit-card ${d.cleared?'done':''}" style="--unit:${u.color}" onclick="openUnit(${i})"><div class="unit-top"><span class="unit-no">${i+1}</span><span class="unit-state">${d.cleared?'✅ クリア':d.best?`最高 ${d.best}/${u.questions.length}`:'未挑戦'}</span></div><h3>${u.icon} ${u.title}</h3><p>${u.short}</p><div class="mini-progress"><span style="width:${pct}%"></span></div></button>`}).join('');renderHomeMeta()}
+  function renderHomeMeta(){if(!el('mapProgress'))return;const cleared=units.filter((_,i)=>state.units[i]?.cleared).length;el('mapProgress').textContent=`${cleared} / 6 クリア`;let next=units.findIndex((_,i)=>!state.units[i]?.cleared);if(next<0)next=state.lastUnit||0;el('continueBtn').textContent=cleared?'つづきから学ぶ':'学習をはじめる';el('continueBtn').onclick=()=>openUnit(next);el('continueText').textContent=units.every((_,i)=>state.units[i]?.cleared)?'全単元クリア！何度でも復習できます':`おすすめ：${units[next].title}`;const n=state.wrongIds.length;el('reviewTitle').textContent=n?`苦手問題が ${n} 問あります`:'いまは苦手問題がありません';el('reviewDesc').textContent=n?'正解すると苦手リストから外れます。':'単元の確認問題に挑戦しましょう。';el('reviewBtn').disabled=n===0}
 
-function saveData() {
-    localStorage.setItem("civicsGameData_v2", JSON.stringify(playerData));
-    updateStatusUI();
-}
+  function openUnit(i){currentUnit=i;state.lastUnit=i;save();showScreen('lesson');el('lessonCrumb').textContent=`ミッション ${i+1} / 6`;el('lessonTitle').textContent=`${units[i].icon} ${units[i].title}`;renderLessonLearn()}
+  function setLessonNav(step){['navLearn','navQuiz','navResult'].forEach((id,i)=>{el(id).classList.toggle('current',i===step);el(id).classList.toggle('complete',i<step)});el('navResult').disabled=step<2}
+  function renderLessonLearn(){setLessonNav(0);const u=units[currentUnit];el('lessonPanel').innerHTML=`<h3>まず、ここをつかもう</h3><p class="lead">${u.lead}</p><div class="concepts">${u.concepts.map((c,i)=>`<div class="concept" style="--c:${u.color}"><b>${i+1}. ${c[0]}</b><p>${c[1]}</p></div>`).join('')}</div><div class="note think"><b>💭 くらしとつなげよう</b><br>${u.think}</div><div class="step-actions"><button class="btn light" onclick="goHome()">学習マップへ</button><button class="btn orange" onclick="openLessonQuiz()">確認問題へ →</button></div>`}
+  function openLessonQuiz(){reviewMode=false;quizIndex=0;quizCorrect=0;quizLog=[];setLessonNav(1);renderQuizQuestion()}
+  function renderQuizQuestion(){const u=units[currentUnit],item=u.questions[quizIndex];el('lessonPanel').innerHTML=`<div class="question-count">確認問題 ${quizIndex+1} / ${u.questions.length}</div><div class="mini-progress"><span style="width:${(quizIndex/u.questions.length)*100}%;background:${u.color}"></span></div><div class="question">${item.text}</div><div class="options">${item.options.map((o,i)=>`<button class="option" onclick="answerLesson(${i})">${String.fromCharCode(65+i)}　${o}</button>`).join('')}</div><div class="feedback" id="feedback"></div>`}
+  function answerLesson(choice){const item=units[currentUnit].questions[quizIndex],ok=choice===item.answer;document.querySelectorAll('#lessonPanel .option').forEach((b,i)=>{b.disabled=true;if(i===item.answer)b.classList.add('correct');if(i===choice&&!ok)b.classList.add('wrong')});const f=el('feedback');f.className=`feedback show ${ok?'ok':'ng'}`;f.innerHTML=`<b>${ok?'✅ 正解！':'💡 ここを確認'}</b>${item.explain}<div style="margin-top:10px"><button class="btn ${ok?'green':'orange'} small" onclick="nextLessonQuestion()">${quizIndex+1<units[currentUnit].questions.length?'次の問題へ':'結果を見る'} →</button></div>`;if(ok)quizCorrect++;quizLog.push({item,ok});recordAnswer(item,ok);beep(ok);save()}
+  function nextLessonQuestion(){quizIndex++;if(quizIndex<units[currentUnit].questions.length)renderQuizQuestion();else finishLessonQuiz()}
+  function finishLessonQuiz(){setLessonNav(2);const total=units[currentUnit].questions.length,passed=quizCorrect>=3,prev=state.units[currentUnit]||{};state.units[currentUnit]={best:Math.max(prev.best||0,quizCorrect),cleared:prev.cleared||passed};if(passed)award(prev.cleared?10:60);else save();el('lessonPanel').innerHTML=`<div class="result"><div class="result-ring" style="--score:${quizCorrect/total*100}%"><span>${quizCorrect}/${total}</span></div><h3>${passed?'ミッションクリア！':'あと少し！'}</h3><p>${passed?'大切なしくみをつかめました。':'大切なことを読み直して、もう一度挑戦しよう。3問正解でクリアです。'}</p><div class="result-list">${quizLog.map(x=>`<div class="result-item">${x.ok?'✅':'🔁'} ${x.item.text}<br><small>${x.item.explain}</small></div>`).join('')}</div><div class="step-actions"><button class="btn light" onclick="renderLessonLearn()">大切なことを読む</button>${passed&&currentUnit<units.length-1?`<button class="btn orange" onclick="openUnit(${currentUnit+1})">次のミッションへ →</button>`:`<button class="btn orange" onclick="goHome()">学習マップへ</button>`}</div></div>`;if(passed){confetti();checkBadges();save()}}
 
-const badges = [
-    { id: "first_clear",   icon: "🌟", name: "はじめの一歩",    desc: "初めて経験値を獲得", progress: () => "経験値をゲットしよう",           condition: d => d.totalScore >= 1 },
-    { id: "qnks_master",   icon: "🔍", name: "課題解決マスター", desc: "QNKSを3回クリア",   progress: d => `${d.qnksClear} / 3 回`,          condition: d => d.qnksClear >= 3 },
-    { id: "power_master",  icon: "⚖️", name: "バランスマスター", desc: "三権分立をクリア",   progress: d => `${d.powerClear} / 1 回`,         condition: d => d.powerClear >= 1 },
-    { id: "rights_master", icon: "🛡️", name: "人権マスター",    desc: "権利バトル累計5問正解", progress: d => `${d.rightsCorrect} / 5 問`,   condition: d => d.rightsCorrect >= 5 },
-    { id: "perfect_rights",icon: "💯", name: "パーフェクト！",  desc: "権利バトルで全問正解", progress: () => "1プレイで全問正解！",            condition: d => d.rightsPerfect === true },
-    { id: "prime_minister",icon: "👑", name: "トップリーダー",  desc: "内閣総理大臣ランクへ", progress: () => "経験値を溜めよう！",            condition: d => getRank(d.totalScore) === "内閣総理大臣" }
-];
+  function startReview(){const all=units.flatMap(u=>u.questions).concat(rightsCases,relationCases);gameItems=state.wrongIds.map(id=>all.find(q=>q.id===id)).filter(Boolean);if(!gameItems.length){toast('苦手問題はありません');return}reviewMode=true;currentGame='review';gameIndex=0;gameCorrect=0;showScreen('game');el('gameTitle').textContent='🔁 苦手を復習';renderChoiceGame()}
+  function startRights(){startChoiceChallenge('rights','🛡️ 権利と義務',shuffle(rightsCases).slice(0,5))}
+  function startRelations(){startChoiceChallenge('relations','⚖️ 三権チェック',shuffle(relationCases).slice(0,5))}
+  function startChoiceChallenge(type,title,items){reviewMode=false;currentGame=type;gameItems=items;gameIndex=0;gameCorrect=0;showScreen('game');el('gameTitle').textContent=title;renderChoiceGame()}
+  function renderChoiceGame(){const item=gameItems[gameIndex];el('gamePanel').innerHTML=`<div class="game-info"><span class="pill">${reviewMode?'学び直し':`第 ${gameIndex+1} 問 / ${gameItems.length}`}</span><div class="score-dots">${gameItems.map((_,i)=>`<i class="dot ${i<gameIndex?(gameItems[i]._ok?'ok':'ng'):''}"></i>`).join('')}</div></div><div class="case">${item.text}</div><div class="options">${item.options.map((o,i)=>`<button class="option" onclick="answerGame(${i})">${o}</button>`).join('')}</div><div class="feedback" id="gameFeedback"></div>`}
+  function answerGame(choice){const item=gameItems[gameIndex],ok=choice===item.answer;item._ok=ok;document.querySelectorAll('#gamePanel .option').forEach((b,i)=>{b.disabled=true;if(i===item.answer)b.classList.add('correct');if(i===choice&&!ok)b.classList.add('wrong')});const f=el('gameFeedback');f.className=`feedback show ${ok?'ok':'ng'}`;f.innerHTML=`<b>${ok?'✅ 正解！':'💡 正解を確認しよう'}</b>${item.explain}<div style="margin-top:10px"><button class="btn small ${ok?'green':'orange'}" onclick="nextGame()">${gameIndex+1<gameItems.length?'次へ':'結果を見る'} →</button></div>`;if(ok)gameCorrect++;recordAnswer(item,ok);beep(ok);save()}
+  function nextGame(){gameIndex++;if(gameIndex<gameItems.length)renderChoiceGame();else finishChoiceGame()}
+  function finishChoiceGame(){const perfect=gameCorrect===gameItems.length;if(reviewMode){state.reviewClears=(state.reviewClears||0)+1;award(gameCorrect*8)}else{state.challenges[currentGame]+=(perfect?2:1);award(gameCorrect*10+(perfect?20:0))}el('gamePanel').innerHTML=`<div class="result"><div class="result-ring" style="--score:${gameCorrect/gameItems.length*100}%"><span>${gameCorrect}/${gameItems.length}</span></div><h3>${perfect?'パーフェクト！':'チャレンジ完了！'}</h3><p>${perfect?'知識を場面に結び付けられました。':'間違えた問題は「今日の復習」に入りました。'}</p><div class="step-actions"><button class="btn light" onclick="goHome()">学習マップへ</button><button class="btn orange" onclick="${reviewMode?'startReview()':currentGame==='rights'?'startRights()':'startRelations()'}">もう一度</button></div></div>`;if(perfect)confetti();checkBadges();save()}
 
-function checkBadges() {
-    badges.forEach(badge => {
-        if (!playerData.badges.includes(badge.id) && badge.condition(playerData)) {
-            playerData.badges.push(badge.id);
-            launchConfetti();
-            playSound('badge');
-            showModal('🏅', `バッジ獲得！`, `「${badge.icon} ${badge.name}」\n${badge.desc}`);
-        }
-    });
-    const newRank = getRank(playerData.totalScore);
-    if (previousRank !== "" && newRank !== previousRank) {
-        launchConfetti();
-        playSound('rankup');
-        showModal('👑', 'ランクアップ！', `「${newRank}」になった！\nこれからも街を良くしていこう！`);
-    }
-    previousRank = newRank;
-    saveData();
-}
+  function startQuest(){reviewMode=false;currentGame='quest';gameItems=shuffle(questCases).slice(0,4);gameIndex=0;gameCorrect=0;showScreen('game');el('gameTitle').textContent='🏘️ まちの課題解決';renderQuest()}
+  function renderQuest(){questSelection=[];const item=gameItems[gameIndex],choices=shuffle([...item.cards,...item.distractors]);el('gamePanel').innerHTML=`<div class="game-info"><span class="pill">第 ${gameIndex+1} 問 / ${gameItems.length}</span><div class="score-dots">${gameItems.map((_,i)=>`<i class="dot ${i<gameIndex?(gameItems[i]._ok?'ok':'ng'):''}"></i>`).join('')}</div></div><div class="case">まちの課題：${item.case}</div><p><b>解決までの動きを、順番に3枚選ぼう。</b></p><div class="sequence"><div class="slot" id="slot0">① 課題をつかむ</div><div class="slot" id="slot1">② 話し合い・決定</div><div class="slot" id="slot2">③ 実行</div></div><div class="cards" id="questCards">${choices.map((c,i)=>`<button class="game-choice" data-card="${escapeHtml(c)}" onclick="pickQuest(this)">${escapeHtml(c)}</button>`).join('')}</div><div class="step-actions"><button class="btn light small" onclick="renderQuest()">選び直す</button><button class="btn green" id="questCheck" onclick="checkQuest()" disabled>答え合わせ</button></div><div class="feedback" id="gameFeedback"></div>`}
+  function pickQuest(btn){if(questSelection.length>=3)return;questSelection.push(btn.dataset.card);btn.disabled=true;btn.classList.add('selected');const slot=el('slot'+(questSelection.length-1));slot.textContent=btn.dataset.card;slot.classList.add('filled');el('questCheck').disabled=questSelection.length<3;beep(true)}
+  function checkQuest(){const item=gameItems[gameIndex],ok=item.cards.every((c,i)=>c===questSelection[i]);item._ok=ok;recordAnswer({id:item.id},ok);if(ok)gameCorrect++;document.querySelectorAll('#questCards button').forEach(b=>b.disabled=true);el('questCheck').disabled=true;const f=el('gameFeedback');f.className=`feedback show ${ok?'ok':'ng'}`;f.innerHTML=`<b>${ok?'✅ 解決への流れが完成！':'💡 役割と順番を確認しよう'}</b>${item.explain}<br><b style="margin-top:7px">正しい流れ：</b>${item.cards.join(' → ')}<div style="margin-top:10px"><button class="btn small ${ok?'green':'orange'}" onclick="nextQuest()">${gameIndex+1<gameItems.length?'次の課題へ':'結果を見る'} →</button></div>`;beep(ok);save()}
+  function nextQuest(){gameIndex++;if(gameIndex<gameItems.length)renderQuest();else{const perfect=gameCorrect===gameItems.length;state.challenges.quest+=(perfect?2:1);award(gameCorrect*12+(perfect?20:0));el('gamePanel').innerHTML=`<div class="result"><div class="result-ring" style="--score:${gameCorrect/gameItems.length*100}%"><span>${gameCorrect}/${gameItems.length}</span></div><h3>${perfect?'まちづくり名人！':'課題解決完了！'}</h3><p>住民・議会・行政のつながりを使って考えました。</p><div class="step-actions"><button class="btn light" onclick="goHome()">学習マップへ</button><button class="btn green" onclick="startQuest()">もう一度</button></div></div>`;if(perfect)confetti();checkBadges();save()}}
 
-window.onload = loadData;
-
-// ============================================================
-// バッジページ
-// ============================================================
-function showProfile() {
-    showScreen('screen-profile');
-    const area = document.getElementById("badge-area");
-    area.innerHTML = "";
-    badges.forEach(badge => {
-        const owned = playerData.badges.includes(badge.id);
-        const div = document.createElement("div");
-        div.className = owned ? 'badge-item badge-owned' : 'badge-item';
-        div.innerHTML = owned
-            ? `${badge.icon}<br><b>${badge.name}</b><div class="badge-desc">${badge.desc}</div>`
-            : `🔒<br><b>${badge.name}</b><div class="badge-desc badge-progress">${badge.progress(playerData)}</div>`;
-        area.appendChild(div);
-    });
-}
-
-// ============================================================
-// 共通ユーティリティ
-// ============================================================
-const AudioContext = window.AudioContext || window.webkitAudioContext;
-let audioCtx;
-function initAudio() {
-    if (!audioCtx) audioCtx = new AudioContext();
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-}
-function playTone(freq, type, dur, gain, delay = 0) {
-    if (!audioCtx) return;
-    const osc = audioCtx.createOscillator();
-    const g = audioCtx.createGain();
-    osc.connect(g); g.connect(audioCtx.destination);
-    const now = audioCtx.currentTime + delay;
-    osc.type = type; osc.frequency.setValueAtTime(freq, now);
-    g.gain.setValueAtTime(gain, now); g.gain.exponentialRampToValueAtTime(0.01, now + dur);
-    osc.start(now); osc.stop(now + dur);
-}
-function playSound(type) {
-    initAudio(); if (!audioCtx) return;
-    if (type === 'click') {
-        playTone(700, 'sine', 0.08, 0.1);
-    } else if (type === 'success') {
-        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, 'triangle', 0.2, 0.15, i * 0.08));
-    } else if (type === 'error') {
-        playTone(200, 'sawtooth', 0.15, 0.12);
-        playTone(150, 'sawtooth', 0.15, 0.10, 0.15);
-    } else if (type === 'badge') {
-        [523, 659, 784, 1047, 1319].forEach((f, i) => playTone(f, 'triangle', 0.25, 0.12, i * 0.07));
-    } else if (type === 'rankup') {
-        [392, 523, 659, 784, 1047].forEach((f, i) => playTone(f, 'triangle', 0.3, 0.15, i * 0.1));
-    }
-}
-
-function showMark(isCorrect) {
-    const el = document.getElementById('mark-overlay');
-    el.innerText = isCorrect ? '⭕' : '❌';
-    el.className = 'mark-show';
-    el.style.display = 'block';
-    setTimeout(() => { el.style.display = 'none'; el.className = ''; }, 700);
-}
-
-function showScreen(id) {
-    playSound('click');
-    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active-screen'));
-    document.getElementById(id).classList.add('active-screen');
-}
-function showMsg(text, type) {
-    const el = document.getElementById('message-area');
-    el.innerHTML = text; el.className = `msg-${type}`;
-}
-function goHome() {
-    showScreen('screen-home');
-    showMsg('モードを選んでゲームを始めよう！', 'info');
-}
-function shuffle(arr) {
-    const a = [...arr];
-    for (let i = a.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [a[i], a[j]] = [a[j], a[i]];
-    }
-    return a;
-}
-
-// ============================================================
-// モーダル（カスタムalert）
-// ============================================================
-let modalQueue = [];
-let modalOpen = false;
-
-function showModal(icon, title, body, onClose = null) {
-    modalQueue.push({ icon, title, body, onClose });
-    if (!modalOpen) processModalQueue();
-}
-function processModalQueue() {
-    if (modalQueue.length === 0) { modalOpen = false; return; }
-    modalOpen = true;
-    const { icon, title, body } = modalQueue.shift();
-    document.getElementById('modal-icon').innerText = icon;
-    document.getElementById('modal-title').innerText = title;
-    document.getElementById('modal-body').innerText = body;
-    document.getElementById('modal-overlay').classList.add('show');
-}
-function closeModal() {
-    document.getElementById('modal-overlay').classList.remove('show');
-    setTimeout(processModalQueue, 200);
-}
-
-// ============================================================
-// 紙吹雪
-// ============================================================
-function launchConfetti() {
-    const container = document.getElementById('confetti-container');
-    const colors = ['#ff6b35','#fdcb6e','#a29bfe','#55efc4','#ff7675','#74b9ff','#fd79a8'];
-    for (let i = 0; i < 60; i++) {
-        const el = document.createElement('div');
-        el.className = 'confetti-piece';
-        const size = 8 + Math.random() * 8;
-        el.style.cssText = `
-            left: ${Math.random() * 100}%;
-            width: ${size}px; height: ${size * 1.3}px;
-            background: ${colors[Math.floor(Math.random() * colors.length)]};
-            animation-duration: ${1.5 + Math.random() * 1.5}s;
-            animation-delay: ${Math.random() * 0.5}s;
-            border-radius: ${Math.random() > 0.5 ? '50%' : '2px'};
-        `;
-        container.appendChild(el);
-        el.addEventListener('animationend', () => el.remove());
-    }
-}
-
-// ============================================================
-// 解説パネル表示
-// ============================================================
-function showExplanation(panelId, isCorrect, html) {
-    const panel = document.getElementById(panelId);
-    panel.className = `explanation-panel ${isCorrect ? '' : 'exp-wrong'} show`;
-    panel.innerHTML = `
-        <div class="exp-title">${isCorrect ? '✅ 解説' : '❌ ここが違った！'}</div>
-        <div class="exp-body">${html}</div>
-    `;
-}
-function hideExplanation(panelId) {
-    const panel = document.getElementById(panelId);
-    panel.classList.remove('show');
-    panel.innerHTML = '';
-}
-
-// ============================================================
-// ふりかえりカード表示（モーダル内）
-// ============================================================
-function showReview(title, items) {
-    const body = items.map(([icon, text]) => `${icon} ${text}`).join('\n');
-    showModal('📋', title, body);
-}
-
-// ============================================================
-// 1. QNKS クエスト
-// ============================================================
-const qnksData = [
-    {
-        difficulty: "★☆☆", q: "ゴミのポイ捨てが増えて街が汚れている",
-        n: ["住民の声(アンケート)", "国会(法律でルールを決める)", "内閣(清掃活動や指導を実行)"],
-        fake: ["裁判所(逮捕する)"],
-        explanation: "まず住民の声（Q）を集め、国会が法律（N）を作り、内閣が実行（K）します。裁判所は法の判断をするところで、直接逮捕はしません。"
-    },
-    {
-        difficulty: "★★☆", q: "夜の騒音がひどくて眠れない人がいる",
-        n: ["住民の相談", "国会(騒音に関するルールを決める)", "内閣(取り締まりを行う)"],
-        fake: ["内閣(法律を作る)"],
-        explanation: "法律を作るのは「国会」の仕事です。内閣は法律をもとに政治を実行します。順番が逆にならないように注意しよう！"
-    },
-    {
-        difficulty: "★☆☆", q: "危険な交差点で事故が多い",
-        n: ["市民の要望", "国会(交通ルールを見直す)", "内閣(信号や標識を設置)"],
-        fake: ["裁判所(信号を作る)"],
-        explanation: "信号や標識を設置するのは内閣（行政）の仕事。裁判所は「争い事を解決する」場所で、工事はしません。"
-    },
-    {
-        difficulty: "★★☆", q: "働きすぎで体調を崩す人が増えている",
-        n: ["労働者の訴え", "国会(労働時間のルールを決める)", "内閣(企業へ指導する)"],
-        fake: ["内閣(ルールを決める)"],
-        explanation: "「ルールを決める（立法）」は国会の役割。内閣は決まったルールに基づいて企業を指導します。"
-    },
-    {
-        difficulty: "★☆☆", q: "差別的な発言が広がっている",
-        n: ["国民の問題提起", "国会(差別を禁止する法律)", "内閣(啓発活動を行う)"],
-        fake: ["警察(法律を決める)"],
-        explanation: "警察は法律を「執行」する機関で、法律を作ることはできません。法律を作るのはあくまでも国会です。"
-    },
-    {
-        difficulty: "★☆☆", q: "子どもが安全に通学できない道がある",
-        n: ["保護者の声", "国会(安全対策の制度を作る)", "内閣(ガードレール設置)"],
-        fake: ["裁判所(工事する)"],
-        explanation: "道路の工事・整備は行政（内閣・地方自治体）の仕事。裁判所の役割と混同しないようにしよう。"
-    },
-    {
-        difficulty: "★★☆", q: "ネットで個人情報が流出している",
-        n: ["被害者の訴え", "国会(個人情報保護の法律)", "内閣(監視や指導を行う)"],
-        fake: ["裁判所(法律を作る)"],
-        explanation: "裁判所が法律を作ることはできません。裁判所は「法律が憲法に合っているか」を判断する機関です。"
-    },
-    {
-        difficulty: "★☆☆", q: "災害時の避難がうまくいかない",
-        n: ["住民の不安", "国会(防災のルールを整備)", "内閣(避難所や訓練を実施)"],
-        fake: ["裁判所(避難命令を出す)"],
-        explanation: "避難命令を出したり避難所を整備するのは内閣・行政の仕事。三権の役割をしっかり区別しよう！"
-    },
-    {
-        difficulty: "★★☆", q: "環境問題（温暖化）を改善したい",
-        n: ["国民の意識向上", "国会(環境保護の法律)", "内閣(対策を実行)"],
-        fake: ["裁判所(温度を下げる)"],
-        explanation: "裁判所は気候や自然現象に命令を出す機能はありません。社会の問題は「立法→行政の実行」の流れで解決されます。"
-    },
-    {
-        difficulty: "★★★", q: "国会が作った法律が憲法に違反しているかもしれない",
-        n: ["国民の疑問", "裁判所(違憲審査)", "国会(法律を見直す)"],
-        fake: ["内閣(判決を出す)"],
-        explanation: "これは三権分立の核心！判決を出すのは「裁判所」だけ。内閣に判決を出す権限はありません。違憲審査権は裁判所の大切な役割です。"
-    },
-    {
-        difficulty: "★★★", q: "差別的なおかしなルールが作られそう",
-        n: ["国民の訴え", "裁判所(違憲審査)", "国会(法律を直す)"],
-        fake: ["内閣(違憲審査をする)"],
-        explanation: "違憲審査は「裁判所」だけが持つ権限です。内閣に違憲審査権はありません。これを「司法権の独立」と言います。"
-    },
-    {
-        difficulty: "★☆☆", q: "新しい学校を建てる場所を決めたい",
-        n: ["選挙(代表者を選ぶ)", "国会(話し合って決定)", "内閣(計画を実行)"],
-        fake: ["警察(命令する)"],
-        explanation: "民主主義では「選挙→国会での議論→行政による実行」という流れが基本。警察は治安維持が役割で、政策決定はしません。"
-    }
-];
-const knowledgeCards = [
-    "衆議院(465人)", "参議院(248人)", "国会＝法律をつくる",
-    "内閣＝政治を実行する", "裁判所＝争いを解決する",
-    "内閣総理大臣は国会が指名", "裁判所は違憲審査権をもつ", "選挙は18歳以上が投票"
-];
-let currentQnks = null;
-let selectedCards = [];
-
-function startQNKS() {
-    showScreen('screen-qnks');
-    showMsg('情報を集めて、論理を組み立てよう！', 'info');
-    currentQnks = qnksData[Math.floor(Math.random() * qnksData.length)];
-    document.getElementById('qnks-diff').innerText = `難易度: ${currentQnks.difficulty}`;
-    document.getElementById('qnks-q').innerText = `Q: ${currentQnks.q}`;
-    hideExplanation('qnks-explanation');
-    resetQNKS();
-}
-function resetQNKS() {
-    playSound('click'); selectedCards = [];
-    for (let i = 0; i < 3; i++) {
-        const slot = document.getElementById(`slot${i}`);
-        slot.innerText = `ステップ${['１','２','３'][i]}`;
-        slot.classList.remove('filled');
-    }
-    hideExplanation('qnks-explanation');
-    if (!currentQnks) return;
-    const cardArea = document.getElementById('qnks-cards');
-    cardArea.innerHTML = '';
-    const allCards = shuffle([...currentQnks.n, ...currentQnks.fake, ...shuffle([...knowledgeCards]).slice(0, 2)]);
-    allCards.forEach(text => {
-        const btn = document.createElement('div');
-        btn.className = 'q-card'; btn.innerText = text;
-        btn.onclick = () => {
-            if (selectedCards.length >= 3) return;
-            playSound('click');
-            selectedCards.push(text);
-            const slot = document.getElementById(`slot${selectedCards.length - 1}`);
-            slot.innerText = text; slot.classList.add('filled');
-            btn.style.opacity = '0.3'; btn.style.pointerEvents = 'none';
-        };
-        cardArea.appendChild(btn);
-    });
-}
-function checkQNKS() {
-    if (selectedCards.length < 3) {
-        playSound('error'); showMsg('カードを3つすべて選んでね！', 'error'); return;
-    }
-    const isCorrect = selectedCards.every((c, i) => c === currentQnks.n[i]);
-    showMark(isCorrect);
-    if (isCorrect) {
-        playSound('success'); showMsg('大正解！街が良くなりました！（+20 EXP）', 'success');
-        showExplanation('qnks-explanation', true, currentQnks.explanation);
-        playerData.qnksClear++;
-        playerData.totalScore += 20;
-        checkBadges();
-        setTimeout(startQNKS, 3500);
-    } else {
-        playSound('error'); showMsg('順番か選択が違うかも？もう一度考えてみよう！', 'error');
-        showExplanation('qnks-explanation', false, currentQnks.explanation);
-    }
-}
-
-// ============================================================
-// 2. 権利と義務 カードバトル
-// ============================================================
-const rightsData = [
-    { q: "自分の考えをSNSで発信する", ans: "表現の自由", desc: "意見や考えを自由に伝える権利です（憲法21条）。ただし他人を傷つける表現は許されません。", article: "憲法21条", wrong: ["納税の義務", "勤労の義務"] },
-    { q: "病気で生活が苦しいとき、国に助けを求める", ans: "生存権", desc: "「健康で文化的な最低限度の生活を営む権利」です（憲法25条）。生活保護もここから来ています。", article: "憲法25条", wrong: ["財産権", "納税の義務"] },
-    { q: "税金を納める", ans: "納税の義務", desc: "国民が必ず果たさなければならない義務のひとつです（憲法30条）。学校・病院・道路などを支えています。", article: "憲法30条", wrong: ["生存権", "参政権"] },
-    { q: "選挙で投票する", ans: "参政権", desc: "政治に参加できる権利で、選挙権は18歳から与えられます。被選挙権（立候補する権利）も含まれます。", article: "憲法15条", wrong: ["生存権", "教育を受けさせる義務"] },
-    { q: "子どもに学校で学ばせる", ans: "教育を受けさせる義務", desc: "保護者は子どもに普通教育を受けさせる義務があります（憲法26条）。教育を受ける権利も同じ条文にあります。", article: "憲法26条", wrong: ["表現の自由", "参政権"] },
-    { q: "差別されずに生活する", ans: "平等権", desc: "すべての人が法の下に平等であることを保障しています（憲法14条）。性別・人種・門地などによる差別は禁止されています。", article: "憲法14条", wrong: ["参政権", "納税の義務"] }
-];
-let currentRightsIndex = 0, rightsScore = 0, shuffledRights = [];
-let rightsWaiting = false;
-
-function startRightsBattle() {
-    showScreen('screen-rights');
-    rightsScore = 0; currentRightsIndex = 0; rightsWaiting = false;
-    playerData.rightsPerfect = false;
-    shuffledRights = shuffle([...rightsData]).slice(0, 5);
-    buildScoreBar();
-    hideExplanation('rights-explanation');
-    showMsg('場面に合った正しい権利・義務を選ぼう！', 'info');
-    nextRights();
-}
-function buildScoreBar() {
-    const bar = document.getElementById('rights-score-bar');
-    bar.innerHTML = '';
-    for (let i = 0; i < 5; i++) {
-        const dot = document.createElement('div');
-        dot.className = 'score-dot'; dot.id = `dot-${i}`;
-        bar.appendChild(dot);
-    }
-}
-function updateScoreBar(idx, isCorrect) {
-    const dot = document.getElementById(`dot-${idx}`);
-    if (dot) dot.classList.add(isCorrect ? 'correct' : 'wrong');
-}
-function nextRights() {
-    if (currentRightsIndex >= 5) {
-        endRightsBattle(); return;
-    }
-    const data = shuffledRights[currentRightsIndex];
-    document.getElementById('rights-scenario').innerText = `📖 場面：${data.q}`;
-    hideExplanation('rights-explanation');
-    const area = document.getElementById('rights-options');
-    area.innerHTML = '';
-    shuffle([data.ans, ...data.wrong]).forEach(opt => {
-        const btn = document.createElement('button');
-        btn.className = 'btn btn-purple';
-        btn.innerText = opt;
-        btn.onclick = () => { if (!rightsWaiting) checkRightsAns(opt, data); };
-        area.appendChild(btn);
-    });
-}
-function checkRightsAns(selected, data) {
-    rightsWaiting = true;
-    const isCorrect = selected === data.ans;
-    showMark(isCorrect);
-    updateScoreBar(currentRightsIndex, isCorrect);
-    if (isCorrect) {
-        rightsScore++;
-        playSound('success');
-        showMsg(`正解！✨ ${data.article}`, 'success');
-        playerData.rightsCorrect++;
-        playerData.totalScore += 5;
-    } else {
-        playSound('error');
-        showMsg(`ざんねん！正解は「${data.ans}」`, 'error');
-    }
-    showExplanation('rights-explanation', isCorrect,
-        `<b>${data.ans}（${data.article}）</b><br>${data.desc}`);
-    document.querySelectorAll('#rights-options .btn').forEach(b => b.disabled = true);
-    currentRightsIndex++;
-    saveData();
-    setTimeout(() => { rightsWaiting = false; nextRights(); }, 2800);
-}
-function endRightsBattle() {
-    if (rightsScore === 5) { playerData.rightsPerfect = true; launchConfetti(); }
-    checkBadges();
-    const exp = rightsScore * 5;
-    showMsg(`ゲーム終了！スコア ${rightsScore}/5（+${exp} EXP）`, rightsScore >= 4 ? 'success' : 'info');
-    const reviewItems = [
-        ['📋', `正解数: ${rightsScore} / 5 問`],
-        ['⭐', `獲得EXP: +${exp}`],
-        ['💡', '権利は「もらえるもの」、義務は「しなければならないこと」'],
-        ['📖', '答えられなかった問題は教科書で確認しよう！']
-    ];
-    setTimeout(() => showReview('ふりかえり：権利と義務', reviewItems), 800);
-}
-
-// ============================================================
-// 3. 三権分立パワーバランス
-// ============================================================
-let power = { diet: 33, cabinet: 33, court: 33 };
-let turns = 10;
-let gameOver = false;
-
-const powerEvents = [
-    { text: "📰 スキャンダル！内閣の支持が急落", effect: () => { power.cabinet -= 18; }, explanation: "内閣不信任決議にもつながる事態。議院内閣制では国会が内閣を監視します。" },
-    { text: "⚖️ 違憲判決で注目が集まる！裁判所UP", effect: () => { power.court += 18; }, explanation: "裁判所の違憲審査権は「国会に歯止めをかける」重要な権限です。" },
-    { text: "🗣️ 強行採決で国会の力が高まる！", effect: () => { power.diet += 18; }, explanation: "強行採決は民主主義への疑問も生まれます。国会の暴走を止めるのが三権分立の意義です。" },
-    { text: "🗳️ 国民審査で裁判官が罷免！裁判所DOWN", effect: () => { power.court -= 14; }, explanation: "最高裁判事の国民審査は、国民が司法をチェックできる大切な仕組みです。" },
-    { text: "🤝 与野党が協力！法律が次々と成立", effect: () => { power.diet += 12; power.cabinet -= 8; }, explanation: "国会が強くなると、行政（内閣）へのチェックが必要になります。" }
-];
-
-const actionExplanations = {
-    law:     { title: "📜 法律を作る（立法）", text: "国会の本来の仕事が立法です。内閣提出の法案も多いですが、決議するのは国会。これが「三権分立」の根幹です。" },
-    judge:   { title: "🔨 違憲審査をする（司法審査）", text: "裁判所が「この法律は憲法に違反する」と判断できる権限。国会の暴走に歯止めをかけます。" },
-    dissolve:{ title: "🚪 衆議院を解散する（行政→立法の抑制）", text: "内閣は衆議院を解散できます。これが内閣のもつ強力な「国会へのカード」です。" },
-    appoint: { title: "👨‍⚖️ 最高裁長官を指名する（行政→司法の影響）", text: "内閣が最高裁長官を指名することで、行政が司法に影響を与えられます。だからこそ「司法の独立」が重要です。" }
-};
-
-function startPowerBalance() {
-    showScreen('screen-power');
-    power = { diet: 33, cabinet: 33, court: 33 };
-    turns = 10; gameOver = false;
-    document.getElementById('power-explanation').style.display = 'none';
-    updatePowerUI();
-    showMsg('三権のバランスを保って10ターン乗り切れ！', 'info');
-}
-function actPower(action) {
-    if (turns <= 0 || gameOver) return;
-    playSound('click');
-    const delta = 15;
-    if (action === 'law')     { power.diet += delta; power.cabinet -= delta; }
-    if (action === 'judge')   { power.court += delta; power.diet -= delta; }
-    if (action === 'dissolve'){ power.cabinet += delta; power.diet -= delta; }
-    if (action === 'appoint') { power.cabinet += delta; power.court -= delta; }
-
-    // 小さなランダム変動
-    power.diet    += Math.floor(Math.random() * 8) - 4;
-    power.cabinet += Math.floor(Math.random() * 8) - 4;
-    power.court   += Math.floor(Math.random() * 8) - 4;
-
-    // 解説パネル
-    const exp = actionExplanations[action];
-    const expPanel = document.getElementById('power-explanation');
-    expPanel.style.display = 'block';
-    expPanel.className = 'explanation-panel show';
-    expPanel.innerHTML = `<div class="exp-title">${exp.title}</div><div class="exp-body">${exp.text}</div>`;
-
-    let eventMsg = '';
-    if (Math.random() < 0.3) {
-        const ev = powerEvents[Math.floor(Math.random() * powerEvents.length)];
-        ev.effect();
-        eventMsg = `⚡ イベント：${ev.text}`;
-        setTimeout(() => showModal('⚡', 'イベント発生！', `${ev.text}\n\n💡 ${ev.explanation}`), 300);
-    }
-    turns--;
-    updatePowerUI();
-
-    // 上下限
-    for (const k in power) { power[k] = Math.max(0, Math.min(100, power[k])); }
-
-    const over = Object.entries(power).find(([, v]) => v >= 95 || v <= 5);
-    if (over) {
-        gameOver = true;
-        playSound('error');
-        const names = { diet: '国会', cabinet: '内閣', court: '裁判所' };
-        const reason = over[1] >= 95 ? `${names[over[0]]}の権力が強くなりすぎました！` : `${names[over[0]]}の権力が弱くなりすぎました！`;
-        showMsg(`❌ ゲームオーバー…権力が偏ってしまった！`, 'error');
-        setTimeout(() => {
-            showModal('⚠️', '憲法違反！ゲームオーバー', `${reason}\n\n三権分立は「権力が一か所に集中しないようにする」ための仕組みです。\n歴史の中で独裁者が生まれた反省から生まれました。`);
-        }, 400);
-    } else if (turns === 0) {
-        playSound('success'); launchConfetti();
-        showMsg('🎉 クリア！見事なバランス感覚！（+30 EXP）', 'success');
-        playerData.powerClear++;
-        playerData.totalScore += 30;
-        checkBadges();
-        const items = [
-            ['⚖️', '三権分立は「権力の集中」を防ぐ仕組みです'],
-            ['🏛️', '国会（立法権）は法律を作ります'],
-            ['🏢', '内閣（行政権）は法律を実行します'],
-            ['⚖️', '裁判所（司法権）は法律が正しく使われているか判断します'],
-            ['🤝', 'それぞれが互いをチェックし合う「抑制と均衡」がポイント！']
-        ];
-        setTimeout(() => showReview('ふりかえり：三権分立', items), 600);
-    } else {
-        showMsg(eventMsg || 'バランスが変化した！次のアクションを選ぼう', 'info');
-    }
-}
-function updatePowerUI() {
-    document.getElementById('power-turn').innerText = turns;
-    const configs = {
-        diet:    { label: '🏛️ 国会（立法権）',   normal: '#fdcb6e', shadow: '#c69a1e' },
-        cabinet: { label: '🏢 内閣（行政権）',   normal: '#55efc4', shadow: '#00b894' },
-        court:   { label: '⚖️ 裁判所（司法権）', normal: '#a29bfe', shadow: '#6c5ce7' }
-    };
-    for (const [key, cfg] of Object.entries(configs)) {
-        const val = Math.max(0, Math.min(100, power[key]));
-        const fill = document.getElementById(`meter-${key}`);
-        const stat = document.getElementById(`stat-${key}`);
-        fill.style.width = val + '%';
-        if (val > 75) {
-            fill.style.background = '#d63031';
-            stat.innerText = '⚠ 強すぎ！'; stat.style.background = '#d63031';
-        } else if (val < 25) {
-            fill.style.background = '#0984e3';
-            stat.innerText = '⚠ 弱すぎ！'; stat.style.background = '#0984e3';
-        } else {
-            fill.style.background = cfg.normal;
-            stat.innerText = '✓ 安定'; stat.style.background = '#636e72';
-        }
-    }
-}
+  function showProfile(){showScreen('profile');const r=rankInfo();el('profileRank').textContent=r.name;el('profileNext').textContent=r.next?`次の「${r.next[1]}」まで あと ${r.next[0]-state.xp} EXP`:'最高ランクに到達！';el('profileUnits').textContent=units.filter((_,i)=>state.units[i]?.cleared).length;el('profileAnswers').textContent=state.correct;el('profileChallenges').textContent=Object.values(state.challenges).reduce((a,b)=>a+b,0);el('badgeGrid').innerHTML=badges.map(b=>{const owned=state.badges.includes(b.id);return`<div class="badge ${owned?'owned':''}"><div class="badge-icon">${owned?b.icon:'🔒'}</div><b>${b.name}</b><small>${b.desc}</small></div>`}).join('')}
+  function confirmReset(){el('resetDialog').showModal()}
+  function resetData(){localStorage.removeItem(STORAGE_KEY);state=freshState();el('resetDialog').close();updateHeader();renderHome();goHome();toast('学習記録を最初に戻しました')}
+  el('soundBtn').addEventListener('click',()=>{state.sound=!state.sound;save();if(state.sound)beep(true)});
+  updateHeader();renderHome();
 </script>
 </body>
 </html>
