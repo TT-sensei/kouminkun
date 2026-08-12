@@ -20,3 +20,7 @@
 ## 動作条件
 
 外部API、APIキー、サーバー、データベースは使用しません。`index.html` をブラウザで開くか、GitHub Pagesで公開するだけで動作します。
+
+## 公開ページ
+
+[GitHub Pagesで開く](https://tt-sensei.github.io/kouminkun/)
