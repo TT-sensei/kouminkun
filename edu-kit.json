@@ -1,0 +1,43 @@
+{
+  "schema_version": 2,
+  "name": "公民くん",
+  "purpose": "小学6年社会科・公民分野の学習マップ",
+  "edu_kit": "https://github.com/TT-sensei/edu-kit",
+  "constraints": {
+    "stack": ["HTML", "CSS", "Vanilla JavaScript"],
+    "no_build": true,
+    "no_api_key": true,
+    "no_external_database": true,
+    "storage": "localStorage",
+    "storage_namespace": "kouminkun_v3",
+    "prioritize_tablet_landscape": true,
+    "one_screen_primary": true,
+    "avoid_drag_only": true
+  },
+  "learning_cycle": [
+    "choose",
+    "learn_or_observe",
+    "answer_or_change_condition",
+    "see_feedback",
+    "retry_or_continue"
+  ],
+  "stuck_recovery": ["hint", "explanation", "retry", "continue"],
+  "content": {
+    "grade": "小学6年",
+    "subject": "社会",
+    "units": 6,
+    "confirmation_questions": 48,
+    "challenge_modes": 4
+  },
+  "assets": {
+    "badges": "https://tt-sensei.github.io/edu-assets/assets/web/badges/social/",
+    "navi_characters": "https://tt-sensei.github.io/navi-character-/assets/web/characters/",
+    "navi_groups": "https://tt-sensei.github.io/navi-character-/assets/web/groups/"
+  },
+  "integration": {
+    "storage_manager": true,
+    "edu_events": true,
+    "revealed_answer_is_correct": false,
+    "reward_state_distinguishes_unearned_and_earned": true
+  }
+}
