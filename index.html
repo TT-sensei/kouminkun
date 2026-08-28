@@ -36,9 +36,56 @@
     @media(max-width:760px){.hero{grid-template-columns:1fr}.hero-visual{display:none}.unit-grid,.challenge-grid{grid-template-columns:1fr 1fr}.lesson-layout{grid-template-columns:1fr}.lesson-nav{position:static;display:flex;overflow:auto}.lesson-step{min-width:125px;text-align:center}.profile-grid{grid-template-columns:1fr}.badge-grid{grid-template-columns:repeat(2,1fr)}}
     @media(max-width:500px){.shell{padding-inline:8px}header{padding-inline:10px}.tagline{display:none}.unit-grid,.challenge-grid{grid-template-columns:1fr}.sequence,.policy-facts{grid-template-columns:1fr}.viewpoints{grid-template-columns:1fr 1fr}.slot{min-height:60px}.cards{grid-template-columns:1fr}.head-actions .text{display:none}.today{align-items:flex-start;flex-direction:column}.status{grid-template-columns:auto 1fr}.xp-text{display:none}.badge-grid{grid-template-columns:1fr 1fr}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+    /* EDU KIT: 学習内容を主役にし、補助資産は近くに置く */
+    .hero-visual{font-size:initial;filter:none}
+    .navi-hero-wrap{display:grid;justify-items:center;gap:8px;max-width:390px;margin:auto}
+    .navi-hero-img{display:block;width:min(100%,360px);height:245px;object-fit:contain;filter:drop-shadow(0 10px 8px #6b4a2022)}
+    .navi-hero-caption{display:grid;gap:1px;text-align:center;background:#fffdf8e8;border:2px solid var(--line);border-radius:14px;padding:8px 13px;box-shadow:0 4px 12px #70451b12}
+    .navi-hero-caption strong{color:var(--orange2);font-size:14px}
+    .navi-hero-caption span{font-size:12px;color:var(--sub);font-weight:800}
+    .navi-strip{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:14px;padding:13px 16px;border:2px solid #cfe1f2;background:linear-gradient(110deg,#f4fbff,#fff);border-radius:18px;box-shadow:0 5px 15px #1769aa12}
+    .navi-strip-copy{display:grid;gap:2px;min-width:220px}
+    .navi-strip-copy .eyebrow{width:max-content;margin:0;padding:3px 10px;font-size:11px;background:#e5f3ff;color:var(--blue2)}
+    .navi-strip-copy strong{font-size:15px;color:var(--blue2)}
+    .navi-strip-copy small{color:var(--sub);font-weight:700;font-size:12px}
+    .navi-avatars{display:flex;align-items:end;justify-content:flex-end;gap:6px;flex-wrap:wrap}
+    .navi-mini{display:grid;justify-items:center;gap:0;color:var(--sub);font-size:10px;font-weight:900;min-width:47px}
+    .navi-mini img{width:48px;height:62px;object-fit:contain;filter:drop-shadow(0 3px 2px #00000012)}
+    .navi-guide{display:flex;align-items:center;gap:10px;margin:13px 0;padding:8px 11px;border:2px solid #d0bfff;background:#f7f4ff;border-radius:14px;min-height:76px}
+    .navi-guide img{width:62px;height:76px;object-fit:contain;align-self:flex-end;flex:0 0 auto}
+    .navi-guide div{display:grid;gap:1px}
+    .navi-guide b{font-size:14px;color:var(--purple)}
+    .navi-guide span{font-size:13px;color:var(--sub);font-weight:800;line-height:1.45}
+    .navi-guide.correct{border-color:#96f2d7;background:#edfff8}
+    .navi-guide.correct b{color:var(--green2)}
+    .navi-guide.retry{border-color:#ffd8a8;background:#fff8f0}
+    .navi-guide.retry b{color:var(--orange2)}
+    .navi-guide.complete{border-color:#f1c232;background:#fff9db}
+    .navi-guide.complete b{color:#654b00}
+    .badge-icon{display:grid;place-items:center;min-height:78px}
+    .badge-icon img{display:block;width:76px;height:76px;object-fit:contain;transition:.2s transform,.2s filter}
+    .badge.owned .badge-icon img{filter:drop-shadow(0 4px 4px #b8841838)}
+    .badge.owned:hover .badge-icon img{transform:scale(1.08) rotate(-3deg)}
+    .badge.locked .badge-icon img{filter:grayscale(1);opacity:.28}
+    @media(max-width:760px){
+      .hero-visual{display:flex}
+      .navi-hero-img{height:205px;max-width:280px}
+      .navi-strip{align-items:flex-start;flex-direction:column}
+      .navi-avatars{width:100%;justify-content:space-between}
+      .navi-mini{min-width:42px}
+      .navi-mini img{width:42px;height:56px}
+    }
+    @media(max-width:500px){
+      .navi-avatars{gap:2px}
+      .navi-mini{min-width:37px;font-size:9px}
+      .navi-mini img{width:37px;height:50px}
+      .navi-guide img{width:54px;height:68px}
+    }
+
   </style>
 </head>
-<body>
+<body data-edu-kit="v2">
 <div class="shell">
   <header>
     <div class="head-row">
@@ -49,7 +96,8 @@
   </header>
   <main>
     <section id="home" class="screen active">
-      <div class="hero"><div><span class="eyebrow">小学6年 社会・公民</span><h2>くらしの中から、<br>政治のしくみを見つけよう。</h2><p>6つのミッションで基礎を学び、4つのチャレンジで知識を使います。</p><div class="continue"><button class="btn orange" id="continueBtn" type="button">学習をはじめる</button><span id="continueText" class="crumb"></span></div></div><div class="hero-visual" aria-hidden="true">🗳️</div></div>
+      <div class="hero"><div><span class="eyebrow">小学6年 社会・公民</span><h2>くらしの中から、<br>政治のしくみを見つけよう。</h2><p>6つのミッションで基礎を学び、4つのチャレンジで知識を使います。</p><div class="continue"><button class="btn orange" id="continueBtn" type="button">学習をはじめる</button><span id="continueText" class="crumb"></span></div></div><div class="hero-visual"><div class="navi-hero-wrap"><img id="heroNavi" class="navi-hero-img" src="https://tt-sensei.github.io/navi-character-/assets/web/groups/group-studying.webp" alt="NAVIキャラ6人が一緒に学ぶ"><div class="navi-hero-caption"><strong id="heroNaviLabel">NAVIチーム</strong><span id="heroNaviMessage">根拠を見つけながら進もう。</span></div></div></div></div>
+      <div class="navi-strip" aria-label="NAVIチームと学ぶ"><div class="navi-strip-copy"><span class="eyebrow">NAVIチーム</span><strong>6人といっしょに、根拠を見つけよう</strong><small id="naviTip">読む・考える・伝えるを、となりで応援します。</small></div><div class="navi-avatars" id="naviAvatars"></div></div>
       <div class="section-head"><div><h2>📍 公民の学習マップ</h2><p>「知る → 確かめる → 使う」の順で進もう</p></div><div class="pill" id="mapProgress">0 / 6 クリア</div></div>
       <div class="unit-grid" id="unitGrid"></div>
       <div class="section-head"><div><h2>🎮 知識を使うチャレンジ</h2><p>何度でも挑戦できます</p></div></div>
@@ -84,8 +132,31 @@
 <script>
   'use strict';
   const STORAGE_KEY='kouminkun_v3';
+  const StorageManager={
+    get(key){try{const value=localStorage.getItem(key);return value?JSON.parse(value):null}catch(e){return null}},
+    set(key,value){try{localStorage.setItem(key,JSON.stringify(value))}catch(e){}},
+    remove(key){try{localStorage.removeItem(key)}catch(e){}}
+  };
+  const EDU_EVENTS=window.EDU_EVENTS||new EventTarget();
+  window.EDU_EVENTS=EDU_EVENTS;
+  function emitEduEvent(type,detail={}){try{EDU_EVENTS.dispatchEvent(new CustomEvent(type,{detail}))}catch(e){}}
   const DEFAULT={xp:0,units:{},wrongIds:[],answers:0,correct:0,challenges:{quest:0,rights:0,relations:0,policy:0},badges:[],sound:true,lastUnit:0};
-  let state=loadState(),currentUnit=0,quizIndex=0,quizCorrect=0,quizLog=[],reviewMode=false,currentGame=null,gameIndex=0,gameCorrect=0,gameItems=[],questSelection=[],policyCase=null,policyStage=0,policyChoice=null,policyScore=0;
+  const NAVI_BASE='https://tt-sensei.github.io/navi-character-/assets/web/characters';
+  const NAVI_CHARACTERS=[
+    {id:'riku',name:'りく',poses:{normal:'pointing',hint:'hint',correct:'correct',retry:'retry',complete:'complete'}},
+    {id:'sora',name:'そら',poses:{normal:'reaching',hint:'hint',correct:'correct',retry:'retry',complete:'complete'}},
+    {id:'kai',name:'かい',poses:{normal:'reading',hint:'reading',correct:'correct',retry:'retry',complete:'complete'}},
+    {id:'saku',name:'さく',poses:{normal:'reading',hint:'reading',correct:'correct',retry:'retry',complete:'complete'}},
+    {id:'tsuki',name:'つき',poses:{normal:'hands-on-hips',hint:'hint',correct:'correct',retry:'retry',complete:'complete'}},
+    {id:'nami',name:'なみ',poses:{normal:'reading',hint:'reading',correct:'correct',retry:'retry',complete:'complete'}}
+  ];
+  const NAVI_GROUPS=[
+    {src:'group-studying.webp',label:'NAVIチーム',message:'資料を読みながら、一緒に学ぼう。'},
+    {src:'group-thinking.webp',label:'考える時間',message:'「なぜ？」を大切に、根拠を探そう。'},
+    {src:'group-presenting.webp',label:'伝え合う時間',message:'自分の考えを、理由といっしょに伝えよう。'},
+    {src:'group-celebration.webp',label:'できたね！',message:'一問ずつ進めば、知識は力になるよ。'}
+  ];
+  let state=loadState(),currentUnit=0,quizIndex=0,quizCorrect=0,quizLog=[],reviewMode=false,currentGame=null,gameIndex=0,gameCorrect=0,gameItems=[],questSelection=[],policyCase=null,policyStage=0,policyChoice=null,policyScore=0,naviTurn=0;
 
   const units=[
     {icon:'📜',color:'#eb5e28',title:'日本国憲法と三つの原則',short:'国民主権・基本的人権の尊重・平和主義',lead:'政治の土台となる日本国憲法。その中心にある三つの考え方をつかみます。',concepts:[['国民主権','政治のあり方を最終的に決めるのは国民です。選挙で代表者を選ぶことも、その表れです。'],['基本的人権の尊重','すべての人が生まれながらにもつ、人間らしく生きる権利を大切にします。'],['平和主義','戦争を二度と起こさない決意のもと、戦争を放棄し、世界の平和を願います。'],['天皇の地位','天皇は日本国と日本国民統合の「象徴」です。政治について決める権限はもちません。']],think:'学校や学級で「みんなの考えを生かして決める」場面は、国民主権とどこが似ているでしょう。',questions:[
@@ -94,42 +165,54 @@
       q('u0q2','日本国憲法で、天皇はどのような地位とされていますか。',['政治の最高責任者','国会の議長','日本国と日本国民統合の象徴'],2,'天皇は象徴であり、政治について決める権限はもちません。'),
       q('u0q3','戦争を放棄し、世界の平和を願う考え方はどれですか。',['平和主義','地方自治','議院内閣制'],0,'平和主義は日本国憲法の三原則の一つです。'),
       q('u0q4','学級で多数決をした結果、少数の人が安全に参加できない活動に決まりました。憲法の考え方に最も近い対応はどれですか。',['多数決なのでそのまま進める','少数の人にも話を聞き、安全に参加できる方法を考え直す','先生だけで別の活動に決める','活動そのものをすべて禁止する'],1,'国民主権では話し合いや多数決が大切ですが、同時に一人一人の基本的人権を尊重する必要があります。'),
-      q('u0q5','国民が選挙で代表者を選び、その代表者が国会で政治を話し合う。このしくみに最も深く関わる原則はどれですか。',['国民主権','平和主義','地方自治','司法権の独立'],0,'国民が代表者を通して政治に参加することは、国民主権の具体的な表れです。')]},
+      q('u0q5','国民が選挙で代表者を選び、その代表者が国会で政治を話し合う。このしくみに最も深く関わる原則はどれですか。',['国民主権','平和主義','地方自治','司法権の独立'],0,'国民が代表者を通して政治に参加することは、国民主権の具体的な表れです。'),
+      q('u0q6','日本国憲法の三原則を学級の話し合いに生かす説明として、最も適切なのはどれですか。',['多数決なら少数の意見は聞かなくてよい','みんなの意見を出し合い、一人一人の権利にも配慮して決める','先生がすべてを決めればよい','意見が違うときは話し合わない'],1,'国民主権でみんなの意見を生かしながら、基本的人権を尊重して一人一人が安心して参加できる方法を考えます。'),
+      q('u0q7','日本国憲法が国の最高法規とされることの意味に近いのはどれですか。',['すべての法律や政治は憲法に反してはならない','憲法は一部の大人だけが読むもの','国会は憲法を無視して法律を作れる','地域の条例は憲法より上にある'],0,'国の法律や政治は、日本国憲法の内容に反してはなりません。')]},
     {icon:'🛡️',color:'#6941c6',title:'基本的人権と国民の義務',short:'自由・平等・生活を守る権利と三つの義務',lead:'権利は、自分だけでなく、すべての人に保障されています。権利と義務を場面に結び付けます。',concepts:[['自由に生きる権利','考えを表す自由、信仰の自由、職業を選ぶ自由などがあります。'],['平等に生きる権利','人種・信条・性別・社会的身分などによって差別されない権利です。'],['生活を守る権利','健康で文化的な最低限度の生活、教育を受けること、働くことなどに関わります。'],['国民の三つの義務','子どもに普通教育を受けさせる義務、勤労の義務、納税の義務です。']],think:'自分の権利を大切にすることと、ほかの人の権利を大切にすることは、なぜ両方必要なのでしょう。',questions:[
       q('u1q0','国民の三つの義務に入らないものはどれですか。',['納税の義務','投票の義務','勤労の義務'],1,'投票は大切な政治参加ですが、日本では「国民の三つの義務」には含まれません。'),
       q('u1q1','だれもが法の下で同じように扱われることに関わる権利はどれですか。',['平等権','請願権','財産権'],0,'平等権は、不合理な差別を受けないことを保障します。'),
       q('u1q2','子どもがもつのは「教育を受ける権利」です。子どもに普通教育を受けさせる義務を負うのはだれですか。',['子ども自身','保護する人','裁判所'],1,'保護する人には、子どもに普通教育を受けさせる義務があります。'),
       q('u1q3','自分の意見を発表することに最も関わる権利はどれですか。',['表現の自由','納税の義務','生存権'],0,'表現の自由は大切ですが、他人の人権を傷つけてよいわけではありません。'),
       q('u1q4','学校のウェブサイトに児童の写真を載せる前に、本人や家庭の意向を確かめました。最も関わりが深い考え方はどれですか。',['個人の情報や人格を大切にする','納税の義務を果たす','選挙の秘密を守る','裁判を公開する'],0,'写真など個人に関わる情報を扱うときは、本人の権利や意向を大切にする必要があります。'),
-      q('u1q5','「表現の自由があるから、他人を傷つける内容でも何を書いてもよい」という説明の問題点はどれですか。',['自由は大人だけの権利だから','表現の自由と同時に、他人の人権も尊重する必要があるから','文章には表現の自由がないから','国会の許可が必ず必要だから'],1,'権利はすべての人にあります。自分の自由だけでなく、他人の名誉や人権にも配慮します。')]},
+      q('u1q5','「表現の自由があるから、他人を傷つける内容でも何を書いてもよい」という説明の問題点はどれですか。',['自由は大人だけの権利だから','表現の自由と同時に、他人の人権も尊重する必要があるから','文章には表現の自由がないから','国会の許可が必ず必要だから'],1,'権利はすべての人にあります。自分の自由だけでなく、他人の名誉や人権にも配慮します。'),
+      q('u1q6','表現の自由を使って学級新聞を作るとき、大切なことはどれですか。',['事実か確かめ、相手の名誉やプライバシーにも配慮する','目立つならうわさを書いてよい','自分の意見と違う人を紹介しない','写真は本人に知らせず使う'],0,'表現の自由を大切にしながら、事実を確かめ、他の人の名誉やプライバシーも尊重します。'),
+      q('u1q7','権利と義務についての説明として正しいのはどれですか。',['権利は自分だけが使えればよい','権利を大切にしながら、社会の一員として義務や責任も果たす','義務がある人には権利がない','子どもには人権がない'],1,'自分の権利だけでなく、他の人の権利も尊重し、社会を支える義務や責任も考えます。')]},
     {icon:'⚖️',color:'#1769aa',title:'国会・内閣・裁判所',short:'三権分立と、互いに抑え合うしくみ',lead:'一つの機関に権力が集中しないよう、国の働きを三つに分けています。',concepts:[['国会（立法）','国の唯一の立法機関。法律をつくり、予算を議決し、内閣総理大臣を指名します。'],['内閣（行政）','法律や予算にもとづいて政治を進めます。内閣総理大臣と国務大臣で組織されます。'],['裁判所（司法）','法にもとづいて争いを解決します。法律などが憲法に違反していないか審査できます。'],['三権分立','国会・内閣・裁判所が分担し、互いに抑え合うことで、国民の権利を守ります。']],think:'もし法律をつくる人と、法律を実行する人と、裁判をする人がすべて同じだったら、何が心配でしょう。',questions:[
       q('u2q0','法律をつくる国の機関はどこですか。',['国会','内閣','裁判所'],0,'国会は国の唯一の立法機関です。'),
       q('u2q1','法律や予算にもとづいて政治を進める機関はどこですか。',['裁判所','内閣','国会'],1,'行政を担当する内閣が、実際の政治を進めます。'),
       q('u2q2','内閣総理大臣を指名するのはどこですか。',['国民が直接指名する','最高裁判所','国会'],2,'国会が国会議員の中から内閣総理大臣を指名します。'),
       q('u2q3','法律などが憲法に違反していないかを審査できるのはどこですか。',['裁判所','内閣','都道府県議会'],0,'裁判所は違憲審査権をもちます。'),
       q('u2q4','内閣が作成した国の予算案は、その後どこで審議・議決されますか。',['国会','最高裁判所','都道府県庁','選挙管理委員会'],0,'内閣が予算案を作成し、国会が国民の代表による審議を行って議決します。'),
-      q('u2q5','三権分立が必要な理由として最も適切なものはどれですか。',['政治を一つの機関だけで速く進めるため','三つの機関が競争して順位を決めるため','権力の集中を防ぎ、国民の権利を守るため','裁判所がすべての政策を決めるため'],2,'三つの機関が役割を分担し互いに抑え合うことで、権力の集中や行き過ぎを防ぎます。')]},
+      q('u2q5','三権分立が必要な理由として最も適切なものはどれですか。',['政治を一つの機関だけで速く進めるため','三つの機関が競争して順位を決めるため','権力の集中を防ぎ、国民の権利を守るため','裁判所がすべての政策を決めるため'],2,'三つの機関が役割を分担し互いに抑え合うことで、権力の集中や行き過ぎを防ぎます。'),
+      q('u2q6','国会が内閣総理大臣を指名し、内閣が政治を進め、裁判所が法律などを審査する役割分担のねらいはどれですか。',['権力が一つに集中するのを防ぎ、国民の権利を守る','三つの機関の順位を決める','裁判所がすべての政治を行う','国会が裁判を行う'],0,'三権が役割を分担して互いに抑え合うことで、権力の集中や行き過ぎを防ぎます。'),
+      q('u2q7','衆議院と参議院からなる二院制について、正しい説明はどれですか。',['二つの議院で審議し、さまざまな意見を反映しながら慎重に決める','参議院は裁判所の一部である','衆議院は法律を決められない','二つの議院は同じ人が同じ日に選ぶ'],0,'二つの議院で話し合うことで、さまざまな意見を取り入れ、法案などをより慎重に審議します。')]},
     {icon:'🗳️',color:'#087f5b',title:'選挙と政治参加',short:'代表者を選び、声を政治に届ける',lead:'選挙は国民主権を具体的な形にする大切なしくみです。投票以外の参加も見ていきます。',concepts:[['選挙','国民が、自分たちの代表者を選びます。選挙権は満18歳以上の日本国民に認められています。'],['選挙の原則','普通選挙・平等選挙・直接選挙・秘密選挙が大切にされています。'],['国会の二院制','衆議院と参議院の二つで慎重に話し合います。意見が異なるとき、衆議院の優越が認められる場合があります。'],['さまざまな政治参加','請願、住民運動、意見を伝えること、政治について調べ話し合うことも参加につながります。']],think:'18歳になるまでにもできる政治参加には、どのようなものがあるでしょう。',questions:[
       q('u3q0','現在、国政選挙で投票できるのは満何歳以上の日本国民ですか。',['16歳','18歳','20歳'],1,'選挙権年齢は満18歳以上です。'),
       q('u3q1','だれに投票したかを他人に知られないようにする原則はどれですか。',['秘密選挙','平等選挙','間接選挙'],0,'秘密選挙により、投票の自由が守られます。'),
       q('u3q2','国会を構成する二つの議院の組み合わせはどれですか。',['衆議院と参議院','国会と内閣','都道府県議会と市議会'],0,'国会は衆議院と参議院からなる二院制です。'),
       q('u3q3','小学生にもできる政治参加として最も適切なものはどれですか。',['選挙で投票する','地域の課題を調べ、意見を伝える','法律を成立させる'],1,'課題を調べ、話し合い、意見を届けることも政治参加の一歩です。'),
       q('u3q4','候補者を選ぶ前に、最も大切にしたい行動はどれですか。',['一つの短い動画だけで決める','家族と同じ人を理由なく選ぶ','複数の候補者の政策や根拠を比べる','最も有名な人を必ず選ぶ'],2,'複数の情報源から政策や根拠を比べ、自分の考えで判断することが大切です。'),
-      q('u3q5','投票以外の政治参加について正しい説明はどれですか。',['意見を伝えたり請願したりすることも政治参加になる','選挙期間以外は政治について話してはいけない','政治参加は国会議員だけが行う','小学生は地域の課題を調べてはいけない'],0,'調べる、話し合う、意見を伝える、請願するなど、政治参加にはさまざまな方法があります。')]},
+      q('u3q5','投票以外の政治参加について正しい説明はどれですか。',['意見を伝えたり請願したりすることも政治参加になる','選挙期間以外は政治について話してはいけない','政治参加は国会議員だけが行う','小学生は地域の課題を調べてはいけない'],0,'調べる、話し合う、意見を伝える、請願するなど、政治参加にはさまざまな方法があります。'),
+      q('u3q6','選挙で代表者を選ぶとき、主権者として大切な態度はどれですか。',['公約や実績を複数の資料で比べ、自分の考えで判断する','家族に言われた候補者を何も調べず選ぶ','当選しそうな人を必ず選ぶ','投票した後は政治について考えない'],0,'複数の情報を比べ、政策や根拠を確かめて、自分の考えで判断することが大切です。'),
+      q('u3q7','18歳未満でも政治参加にあたる行動はどれですか。',['地域の課題を調べ、話し合い、意見を伝える','選挙で投票する','国の法律を一人で決める','選挙結果を勝手に変える'],0,'投票できる年齢でなくても、地域の課題を調べたり、話し合ったり、意見を届けたりできます。')]},
     {icon:'🏘️',color:'#9c5a13',title:'地方自治とまちづくり',short:'住民に身近な政治と、地方公共団体',lead:'都道府県や市区町村は、地域の実情に合った仕事を住民の意思にもとづいて進めます。',concepts:[['地方公共団体','都道府県と市区町村があります。福祉、教育、ごみ処理、防災など、身近な仕事を担います。'],['首長と議会','知事・市区町村長と地方議会の議員は、それぞれ住民が直接選びます。'],['条例と予算','地方議会は地域のきまりである条例を制定し、予算を議決します。首長は仕事を実行します。'],['住民の参加','住民には、条例の制定・改廃などを求める直接請求の制度があります。']],think:'自分の地域で、地方公共団体が行っている仕事を三つ見つけてみましょう。',questions:[
       q('u4q0','市長を選ぶのはだれですか。',['市議会議員だけ','その市の住民','内閣総理大臣'],1,'首長は、住民が直接選挙で選びます。'),
       q('u4q1','地域のきまりである条例を制定するのはどこですか。',['地方議会','裁判所','内閣'],0,'地方議会は条例を制定し、予算を議決します。'),
       q('u4q2','市区町村の仕事として最も身近なものはどれですか。',['外国との条約を結ぶ','ごみの収集や処理をする','国の法律を制定する'],1,'ごみ処理、福祉、教育、防災などは地方公共団体の大切な仕事です。'),
       q('u4q3','知事と都道府県議会議員について正しい説明はどれですか。',['どちらも住民が直接選ぶ','議員が知事を指名する','国会がどちらも選ぶ'],0,'地方では、首長と議員をそれぞれ住民が直接選びます。'),
       q('u4q4','市が新しい公園を整備するとき、住民の意思を生かす進め方として最も適切なのはどれですか。',['利用する人や近隣住民の意見と調査結果を集め、議会で予算を話し合う','市長一人の好みだけで決める','最も大きな声の意見だけを採用する','国会が公園の遊具を一つずつ決める'],0,'住民の声や客観的な資料をもとに、首長と議会が役割を分担して進めます。'),
-      q('u4q5','住民が条例の制定や改廃を求める制度は、地方自治のどの考え方につながりますか。',['住民が地域の政治に参加する','内閣が裁判を行う','国会が市長を任命する','天皇が条例を公布する'],0,'直接請求は、住民が地域の政治に直接意思を示すしくみです。')]},
+      q('u4q5','住民が条例の制定や改廃を求める制度は、地方自治のどの考え方につながりますか。',['住民が地域の政治に参加する','内閣が裁判を行う','国会が市長を任命する','天皇が条例を公布する'],0,'直接請求は、住民が地域の政治に直接意思を示すしくみです。'),
+      q('u4q6','地方自治が「民主主義の学校」と呼ばれることに近い説明はどれですか。',['住民に身近な課題について、住民が意見を出し政治に関わる経験ができる','学校がすべての条例をつくる','国会議員だけが地域の政治を行う','地方には選挙がない'],0,'住民に身近な課題について意見を出し、話し合いや選挙などを通して政治に関わる経験ができるからです。'),
+      q('u4q7','地方公共団体の仕事として、地域の実情に合わせて行うものはどれですか。',['地域のごみ処理や防災を計画する','外国と条約を結ぶ','国の裁判官を任命する','日本の通貨を発行する'],0,'ごみ処理、防災、福祉、教育など、住民に身近な仕事を地方公共団体が担います。')]},
     {icon:'💴',color:'#b7791f',title:'税金とわたしたちのくらし',short:'みんなで負担し、社会を支えるお金',lead:'税金がどのように集められ、何に使われるのかを、身近なくらしと結び付けます。',concepts:[['税金の役割','学校、道路、消防、警察、医療や福祉など、みんなに必要な仕事やサービスを支えます。'],['国税と地方税','国に納める国税と、都道府県や市区町村に納める地方税があります。'],['予算','税金などの収入を見積もり、何に使うかを計画したものです。国の予算は国会が議決します。'],['よりよい社会へ','使えるお金には限りがあります。必要性、公平さ、将来への影響を考えて選ぶことが大切です。']],think:'地域の予算が限られているとしたら、何を優先しますか。理由も考えてみましょう。',questions:[
       q('u5q0','税金で支えられているものとして最も適切なものはどれですか。',['公立学校や消防','個人だけの買い物','友達への誕生日プレゼント'],0,'税金は、みんなの生活に必要な公共の仕事やサービスに使われます。'),
       q('u5q1','国の予算を議決するのはどこですか。',['国会','内閣だけ','最高裁判所'],0,'内閣が予算案を作成し、国会が審議して議決します。'),
       q('u5q2','税金の使い道を考えるときに大切なことはどれですか。',['一人の希望だけで決める','必要性や公平さを考える','使える額を考えない'],1,'限られた予算を、必要性や公平さ、将来への影響から考えます。'),
       q('u5q3','都道府県や市区町村に納める税を何といいますか。',['関税','地方税','国債'],1,'地方税は地方公共団体の仕事を支えます。'),
       q('u5q4','限られた予算の使い道を決める前に、最初に確かめたいことはどれですか。',['必要としている人の数や緊急性、費用と効果','担当者の好き嫌い','一番目立つ広告の案','話し合いを早く終える方法'],0,'予算の判断では、必要性・緊急性・公平性・費用と効果など、根拠になる事実を確かめます。'),
-      q('u5q5','ある事業に予算を多く使うと、別の事業に使える額が減ることがあります。このことから分かるのはどれですか。',['予算には限りがあり、優先順位と影響を考える必要がある','税金は使わない方がよい','一度決めた予算は見直せない','すべての事業に同じ額を使う必要がある'],0,'限られた予算では、何を優先するかだけでなく、選ばなかったものへの影響も考える必要があります。')]}
+      q('u5q5','ある事業に予算を多く使うと、別の事業に使える額が減ることがあります。このことから分かるのはどれですか。',['予算には限りがあり、優先順位と影響を考える必要がある','税金は使わない方がよい','一度決めた予算は見直せない','すべての事業に同じ額を使う必要がある'],0,'限られた予算では、何を優先するかだけでなく、選ばなかったものへの影響も考える必要があります。'),
+      q('u5q6','税金を公平に使うために必要な考えはどれですか。',['必要性や受ける影響を調べ、立場の異なる人の意見も聞く','声が一番大きい人の希望だけを通す','使い道を調べずに決める','将来のことは考えない'],0,'必要性、公平さ、費用と効果、将来への影響を調べ、異なる立場の意見も聞いて判断します。'),
+      q('u5q7','税金の使い道を決めた後も大切なことはどれですか。',['実際に役立ったかを確かめ、必要なら見直す','一度決めたら調べない','結果は市民に知らせない','余ったらすべて同じ人に配る'],0,'実施した結果を確かめ、目的に合っているかを見直すことも、よりよい政治につながります。')]}
   ];
 
   const rightsCases=[
@@ -180,15 +263,15 @@
       {name:'案C　危険な設備を更新し、残りは防災設備と緑地に使う',benefit:'日常の安全と災害時の役割、環境を同時に高められる。',tradeoff:'遊びやスポーツの新しい設備を期待する人には物足りない場合がある。'}]}
   ];
   const badges=[
-    {id:'first',icon:'🌱',name:'市民の第一歩',desc:'初めて問題に正解',test:s=>s.correct>=1},
-    {id:'constitution',icon:'📜',name:'憲法ナビ',desc:'憲法の単元をクリア',test:s=>s.units[0]?.cleared},
-    {id:'all_units',icon:'🗺️',name:'公民マスター',desc:'6単元をすべてクリア',test:s=>units.every((_,i)=>s.units[i]?.cleared)},
-    {id:'rights',icon:'🛡️',name:'人権ガーディアン',desc:'権利と義務で全問正解',test:s=>s.challenges.rights>=2},
-    {id:'relations',icon:'⚖️',name:'三権博士',desc:'三権チェックで全問正解',test:s=>s.challenges.relations>=2},
-    {id:'local',icon:'🏘️',name:'まちづくり名人',desc:'課題解決で全問正解',test:s=>s.challenges.quest>=2},
-    {id:'policy',icon:'🏛️',name:'多面的な政策立案者',desc:'政策判断で9ポイント獲得',test:s=>s.challenges.policy>=9},
-    {id:'retry',icon:'🔁',name:'学び直し名人',desc:'苦手復習を完了',test:s=>s.reviewClears>=1},
-    {id:'leader',icon:'🏅',name:'未来を創る市民',desc:'1000 EXPに到達',test:s=>s.xp>=1000}
+    {id:'first',icon:'🌱',image:'https://tt-sensei.github.io/edu-assets/assets/web/badges/social/citizens/badge.webp',name:'市民の第一歩',desc:'初めて問題に正解',test:s=>s.correct>=1},
+    {id:'constitution',icon:'📜',image:'https://tt-sensei.github.io/edu-assets/assets/web/badges/social/government/badge.webp',name:'憲法ナビ',desc:'憲法の単元をクリア',test:s=>s.units[0]?.cleared},
+    {id:'all_units',icon:'🗺️',image:'https://tt-sensei.github.io/edu-assets/assets/web/badges/social/social-discovery/badge.webp',name:'公民マスター',desc:'6単元をすべてクリア',test:s=>units.every((_,i)=>s.units[i]?.cleared)},
+    {id:'rights',icon:'🛡️',image:'https://tt-sensei.github.io/edu-assets/assets/web/badges/social/perspective/badge.webp',name:'人権ガーディアン',desc:'権利と義務で全問正解',test:s=>s.challenges.rights>=2},
+    {id:'relations',icon:'⚖️',image:'https://tt-sensei.github.io/edu-assets/assets/web/badges/social/social-judgment/badge.webp',name:'三権博士',desc:'三権チェックで全問正解',test:s=>s.challenges.relations>=2},
+    {id:'local',icon:'🏘️',image:'https://tt-sensei.github.io/edu-assets/assets/web/badges/social/local-explorer/badge.webp',name:'まちづくり名人',desc:'課題解決で全問正解',test:s=>s.challenges.quest>=2},
+    {id:'policy',icon:'🏛️',image:'https://tt-sensei.github.io/edu-assets/assets/web/badges/social/future-thinking/badge.webp',name:'多面的な政策立案者',desc:'政策判断で9ポイント獲得',test:s=>s.challenges.policy>=9},
+    {id:'retry',icon:'🔁',image:'https://tt-sensei.github.io/edu-assets/assets/web/badges/social/source-reader/badge.webp',name:'学び直し名人',desc:'苦手復習を完了',test:s=>s.reviewClears>=1},
+    {id:'leader',icon:'🏅',image:'https://tt-sensei.github.io/edu-assets/assets/web/badges/social/social-issues/badge.webp',name:'未来を創る市民',desc:'1000 EXPに到達',test:s=>s.xp>=1000}
   ];
   const ranks=[[0,'見習い市民'],[100,'まちを知る市民'],[250,'考える市民'],[450,'行動する市民'],[700,'公民リーダー'],[1000,'未来を創る市民']];
 
@@ -196,9 +279,9 @@
   function freshState(){return JSON.parse(JSON.stringify(DEFAULT))}
   function loadState(){
     try{
-      const saved=localStorage.getItem(STORAGE_KEY);
-      if(saved)return mergeState(JSON.parse(saved));
-      const old=JSON.parse(localStorage.getItem('civicsGameData_v2'));
+      const saved=StorageManager.get(STORAGE_KEY);
+      if(saved)return mergeState(saved);
+      const old=StorageManager.get('civicsGameData_v2');
       if(old){
         return mergeState({xp:Number(old.totalScore)||0,challenges:{quest:Number(old.qnksClear)||0,rights:old.rightsPerfect?2:(old.rightsCorrect?1:0),relations:Number(old.powerClear)||0}})
       }
@@ -206,7 +289,7 @@
     return freshState()
   }
   function mergeState(raw){const d=freshState();if(!raw||typeof raw!=='object')return d;return{...d,...raw,units:{...d.units,...(raw.units||{})},challenges:{...d.challenges,...(raw.challenges||{})},wrongIds:Array.isArray(raw.wrongIds)?raw.wrongIds:[],badges:Array.isArray(raw.badges)?raw.badges:[]}}
-  function save(){localStorage.setItem(STORAGE_KEY,JSON.stringify(state));updateHeader();renderHomeMeta()}
+  function save(){StorageManager.set(STORAGE_KEY,state);updateHeader();renderHomeMeta()}
   function rankInfo(){let idx=0;for(let i=0;i<ranks.length;i++)if(state.xp>=ranks[i][0])idx=i;const now=ranks[idx],next=ranks[idx+1];return{name:now[1],progress:next?(state.xp-now[0])/(next[0]-now[0]):1,next}}
   function updateHeader(){const r=rankInfo();el('rank').textContent=r.name;el('xp').textContent=state.xp;el('xpFill').style.width=(r.progress*100)+'%';el('soundBtn').textContent=state.sound?'🔊':'🔇';el('soundBtn').setAttribute('aria-label',state.sound?'音を切る':'音を出す')}
   function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));el(id).classList.add('active');scrollTo({top:0,behavior:'smooth'})}
@@ -219,19 +302,45 @@
   function showModal(icon,title,body){el('modalIcon').textContent=icon;el('modalTitle').textContent=title;el('modalBody').textContent=body;el('modal').showModal()}
   function closeModal(){el('modal').close()}
   function confetti(){const box=el('confetti'),colors=['#eb5e28','#ffd166','#087f5b','#6941c6','#1769aa'];for(let i=0;i<45;i++){const p=document.createElement('i');p.className='piece';p.style.left=Math.random()*100+'%';p.style.background=colors[i%colors.length];p.style.animationDelay=Math.random()*.45+'s';p.style.transform=`rotate(${Math.random()*180}deg)`;box.append(p);setTimeout(()=>p.remove(),2300)}}
-  function recordAnswer(item,correct){state.answers++;if(correct){state.correct++;state.wrongIds=state.wrongIds.filter(id=>id!==item.id)}else if(!state.wrongIds.includes(item.id))state.wrongIds.push(item.id)}
-  function award(xp){state.xp+=xp;checkBadges();save()}
-  function checkBadges(){for(const b of badges){if(!state.badges.includes(b.id)&&b.test(state)){state.badges.push(b.id);setTimeout(()=>{confetti();showModal(b.icon,'バッジ獲得！',`${b.name}\n${b.desc}`)},250)}}}
+  function recordAnswer(item,correct){state.answers++;if(correct){state.correct++;state.wrongIds=state.wrongIds.filter(id=>id!==item.id)}else if(!state.wrongIds.includes(item.id))state.wrongIds.push(item.id);emitEduEvent('answer',{id:item.id,correct})}
+  function award(xp){state.xp+=xp;emitEduEvent('award',{xp,total:state.xp});checkBadges();save()}
+  function checkBadges(){for(const b of badges){if(!state.badges.includes(b.id)&&b.test(state)){state.badges.push(b.id);emitEduEvent('badge-earned',{id:b.id,name:b.name});setTimeout(()=>{confetti();showModal(b.icon,'バッジ獲得！',`${b.name}\n${b.desc}`)},250)}}}
 
-  function renderHome(){el('unitGrid').innerHTML=units.map((u,i)=>{const d=state.units[i]||{},pct=d.cleared?100:d.best?Math.round(d.best/u.questions.length*100):0;return`<button class="unit-card ${d.cleared?'done':''}" style="--unit:${u.color}" onclick="openUnit(${i})"><div class="unit-top"><span class="unit-no">${i+1}</span><span class="unit-state">${d.cleared?'✅ クリア':d.best?`最高 ${d.best}/${u.questions.length}`:'未挑戦'}</span></div><h3>${u.icon} ${u.title}</h3><p>${u.short}</p><div class="mini-progress"><span style="width:${pct}%"></span></div></button>`}).join('');renderHomeMeta()}
+  function naviImage(character,mood='normal'){
+    const pose=character.poses[mood]||character.poses.normal;
+    return NAVI_BASE+'/'+character.id+'/fullbody/'+pose+'.webp';
+  }
+  function nextNavi(mood='normal'){
+    const character=NAVI_CHARACTERS[naviTurn%NAVI_CHARACTERS.length];
+    naviTurn++;
+    return character;
+  }
+  function naviGuide(mood='normal',message='根拠になる言葉を見つけよう。'){
+    const character=nextNavi(mood);
+    return '<aside class="navi-guide '+mood+'"><img src="'+naviImage(character,mood)+'" alt="'+escapeHtml(character.name)+'" loading="lazy"><div><b>'+escapeHtml(character.name)+'</b><span>'+escapeHtml(message)+'</span></div></aside>';
+  }
+  function renderNaviHome(){
+    const group=NAVI_GROUPS[(state.answers+state.correct+state.lastUnit)%NAVI_GROUPS.length];
+    const image=el('heroNavi');
+    if(image){image.src='https://tt-sensei.github.io/navi-character-/assets/web/groups/'+group.src;image.alt=group.label+'｜NAVIキャラ6人';}
+    if(el('heroNaviLabel'))el('heroNaviLabel').textContent=group.label;
+    if(el('heroNaviMessage'))el('heroNaviMessage').textContent=group.message;
+    if(el('naviTip'))el('naviTip').textContent=group.message;
+  }
+  function renderNaviTeam(){
+    const box=el('naviAvatars');
+    if(!box)return;
+    box.innerHTML=NAVI_CHARACTERS.map(character=>'<div class="navi-mini"><img src="'+naviImage(character,'normal')+'" alt="'+escapeHtml(character.name)+'" loading="lazy"><span>'+escapeHtml(character.name)+'</span></div>').join('');
+  }
+  function renderHome(){el('unitGrid').innerHTML=units.map((u,i)=>{const d=state.units[i]||{},pct=d.cleared?100:d.best?Math.round(d.best/u.questions.length*100):0;return`<button class="unit-card ${d.cleared?'done':''}" style="--unit:${u.color}" onclick="openUnit(${i})"><div class="unit-top"><span class="unit-no">${i+1}</span><span class="unit-state">${d.cleared?'✅ クリア':d.best?`最高 ${d.best}/${u.questions.length}`:'未挑戦'}</span></div><h3>${u.icon} ${u.title}</h3><p>${u.short}</p><div class="mini-progress"><span style="width:${pct}%"></span></div></button>`}).join('');renderNaviHome();renderNaviTeam();renderHomeMeta()}
   function renderHomeMeta(){if(!el('mapProgress'))return;const cleared=units.filter((_,i)=>state.units[i]?.cleared).length;el('mapProgress').textContent=`${cleared} / 6 クリア`;let next=units.findIndex((_,i)=>!state.units[i]?.cleared);if(next<0)next=state.lastUnit||0;el('continueBtn').textContent=cleared?'つづきから学ぶ':'学習をはじめる';el('continueBtn').onclick=()=>openUnit(next);el('continueText').textContent=units.every((_,i)=>state.units[i]?.cleared)?'全単元クリア！何度でも復習できます':`おすすめ：${units[next].title}`;const n=state.wrongIds.length;el('reviewTitle').textContent=n?`苦手問題が ${n} 問あります`:'いまは苦手問題がありません';el('reviewDesc').textContent=n?'正解すると苦手リストから外れます。':'単元の確認問題に挑戦しましょう。';el('reviewBtn').disabled=n===0}
 
   function openUnit(i){currentUnit=i;state.lastUnit=i;save();showScreen('lesson');el('lessonCrumb').textContent=`ミッション ${i+1} / 6`;el('lessonTitle').textContent=`${units[i].icon} ${units[i].title}`;renderLessonLearn()}
   function setLessonNav(step){['navLearn','navQuiz','navResult'].forEach((id,i)=>{el(id).classList.toggle('current',i===step);el(id).classList.toggle('complete',i<step)});el('navResult').disabled=step<2}
-  function renderLessonLearn(){setLessonNav(0);const u=units[currentUnit];el('lessonPanel').innerHTML=`<h3>まず、ここをつかもう</h3><p class="lead">${u.lead}</p><div class="concepts">${u.concepts.map((c,i)=>`<div class="concept" style="--c:${u.color}"><b>${i+1}. ${c[0]}</b><p>${c[1]}</p></div>`).join('')}</div><div class="note think"><b>💭 くらしとつなげよう</b><br>${u.think}</div><div class="step-actions"><button class="btn light" onclick="goHome()">学習マップへ</button><button class="btn orange" onclick="openLessonQuiz()">確認問題へ →</button></div>`}
+  function renderLessonLearn(){setLessonNav(0);const u=units[currentUnit];el('lessonPanel').innerHTML=`<h3>まず、ここをつかもう</h3><p class="lead">${u.lead}</p>${naviGuide('normal','資料を読みながら、くらしと政治のつながりを見つけよう。')}<div class="concepts">${u.concepts.map((c,i)=>`<div class="concept" style="--c:${u.color}"><b>${i+1}. ${c[0]}</b><p>${c[1]}</p></div>`).join('')}</div><div class="note think"><b>💭 くらしとつなげよう</b><br>${u.think}</div><div class="step-actions"><button class="btn light" onclick="goHome()">学習マップへ</button><button class="btn orange" onclick="openLessonQuiz()">確認問題へ →</button></div>`}
   function openLessonQuiz(){reviewMode=false;quizIndex=0;quizCorrect=0;quizLog=[];setLessonNav(1);renderQuizQuestion()}
-  function renderQuizQuestion(){const u=units[currentUnit],item=u.questions[quizIndex];el('lessonPanel').innerHTML=`<div class="question-count">確認問題 ${quizIndex+1} / ${u.questions.length}</div><div class="mini-progress"><span style="width:${(quizIndex/u.questions.length)*100}%;background:${u.color}"></span></div><div class="question">${item.text}</div><div class="options">${item.options.map((o,i)=>`<button class="option" onclick="answerLesson(${i})">${String.fromCharCode(65+i)}　${o}</button>`).join('')}</div><div class="feedback" id="feedback"></div>`}
-  function answerLesson(choice){const item=units[currentUnit].questions[quizIndex],ok=choice===item.answer;document.querySelectorAll('#lessonPanel .option').forEach((b,i)=>{b.disabled=true;if(i===item.answer)b.classList.add('correct');if(i===choice&&!ok)b.classList.add('wrong')});const f=el('feedback');f.className=`feedback show ${ok?'ok':'ng'}`;f.innerHTML=`<b>${ok?'✅ 正解！':'💡 ここを確認'}</b>${item.explain}<div style="margin-top:10px"><button class="btn ${ok?'green':'orange'} small" onclick="nextLessonQuestion()">${quizIndex+1<units[currentUnit].questions.length?'次の問題へ':'結果を見る'} →</button></div>`;if(ok)quizCorrect++;quizLog.push({item,ok});recordAnswer(item,ok);beep(ok);save()}
+  function renderQuizQuestion(){const u=units[currentUnit],item=u.questions[quizIndex];el('lessonPanel').innerHTML=`<div class="question-count">確認問題 ${quizIndex+1} / ${u.questions.length}</div><div class="mini-progress"><span style="width:${(quizIndex/u.questions.length)*100}%;background:${u.color}"></span></div><div class="question">${item.text}</div>${naviGuide('hint','選択肢を読む前に、問題の中の大事な言葉に注目しよう。')}<div class="options">${item.options.map((o,i)=>`<button class="option" onclick="answerLesson(${i})">${String.fromCharCode(65+i)}　${o}</button>`).join('')}</div><div class="feedback" id="feedback"></div>`}
+  function answerLesson(choice){const item=units[currentUnit].questions[quizIndex],ok=choice===item.answer;document.querySelectorAll('#lessonPanel .option').forEach((b,i)=>{b.disabled=true;if(i===item.answer)b.classList.add('correct');if(i===choice&&!ok)b.classList.add('wrong')});const f=el('feedback');f.className=`feedback show ${ok?'ok':'ng'}`;f.innerHTML=`<b>${ok?'✅ 正解！':'💡 ここを確認'}</b>${naviGuide(ok?'correct':'retry',ok?'根拠をつかめたね！':'まちがいは手がかり。解説の言葉に注目してみよう。')}${item.explain}<div style="margin-top:10px"><button class="btn ${ok?'green':'orange'} small" onclick="nextLessonQuestion()">${quizIndex+1<units[currentUnit].questions.length?'次の問題へ':'結果を見る'} →</button></div>`;if(ok)quizCorrect++;quizLog.push({item,ok});recordAnswer(item,ok);beep(ok);save()}
   function nextLessonQuestion(){quizIndex++;if(quizIndex<units[currentUnit].questions.length)renderQuizQuestion();else finishLessonQuiz()}
   function finishLessonQuiz(){setLessonNav(2);const total=units[currentUnit].questions.length,need=Math.ceil(total*2/3),passed=quizCorrect>=need,prev=state.units[currentUnit]||{};state.units[currentUnit]={best:Math.max(prev.best||0,quizCorrect),cleared:prev.cleared||passed};if(passed)award(prev.cleared?10:60);else save();el('lessonPanel').innerHTML=`<div class="result"><div class="result-ring" style="--score:${quizCorrect/total*100}%"><span>${quizCorrect}/${total}</span></div><h3>${passed?'ミッションクリア！':'あと少し！'}</h3><p>${passed?'大切なしくみをつかめました。':`大切なことを読み直して、もう一度挑戦しよう。${need}問正解でクリアです。`}</p><div class="result-list">${quizLog.map(x=>`<div class="result-item">${x.ok?'✅':'🔁'} ${x.item.text}<br><small>${x.item.explain}</small></div>`).join('')}</div><div class="step-actions"><button class="btn light" onclick="renderLessonLearn()">大切なことを読む</button>${passed&&currentUnit<units.length-1?`<button class="btn orange" onclick="openUnit(${currentUnit+1})">次のミッションへ →</button>`:`<button class="btn orange" onclick="goHome()">学習マップへ</button>`}</div></div>`;if(passed){confetti();checkBadges();save()}}
 
@@ -239,15 +348,15 @@
   function startRights(){startChoiceChallenge('rights','🛡️ 権利と義務',shuffle(rightsCases).slice(0,5))}
   function startRelations(){startChoiceChallenge('relations','⚖️ 三権チェック',shuffle(relationCases).slice(0,5))}
   function startChoiceChallenge(type,title,items){reviewMode=false;currentGame=type;gameItems=items;gameIndex=0;gameCorrect=0;showScreen('game');el('gameTitle').textContent=title;renderChoiceGame()}
-  function renderChoiceGame(){const item=gameItems[gameIndex];el('gamePanel').innerHTML=`<div class="game-info"><span class="pill">${reviewMode?'学び直し':`第 ${gameIndex+1} 問 / ${gameItems.length}`}</span><div class="score-dots">${gameItems.map((_,i)=>`<i class="dot ${i<gameIndex?(gameItems[i]._ok?'ok':'ng'):''}"></i>`).join('')}</div></div><div class="case">${item.text}</div><div class="options">${item.options.map((o,i)=>`<button class="option" onclick="answerGame(${i})">${o}</button>`).join('')}</div><div class="feedback" id="gameFeedback"></div>`}
-  function answerGame(choice){const item=gameItems[gameIndex],ok=choice===item.answer;item._ok=ok;document.querySelectorAll('#gamePanel .option').forEach((b,i)=>{b.disabled=true;if(i===item.answer)b.classList.add('correct');if(i===choice&&!ok)b.classList.add('wrong')});const f=el('gameFeedback');f.className=`feedback show ${ok?'ok':'ng'}`;f.innerHTML=`<b>${ok?'✅ 正解！':'💡 正解を確認しよう'}</b>${item.explain}<div style="margin-top:10px"><button class="btn small ${ok?'green':'orange'}" onclick="nextGame()">${gameIndex+1<gameItems.length?'次へ':'結果を見る'} →</button></div>`;if(ok)gameCorrect++;recordAnswer(item,ok);beep(ok);save()}
+  function renderChoiceGame(){const item=gameItems[gameIndex];el('gamePanel').innerHTML=`<div class="game-info"><span class="pill">${reviewMode?'学び直し':`第 ${gameIndex+1} 問 / ${gameItems.length}`}</span><div class="score-dots">${gameItems.map((_,i)=>`<i class="dot ${i<gameIndex?(gameItems[i]._ok?'ok':'ng'):''}"></i>`).join('')}</div></div><div class="case">${item.text}</div>${naviGuide('hint','資料や説明の中から、答えの根拠を探そう。')}<div class="options">${item.options.map((o,i)=>`<button class="option" onclick="answerGame(${i})">${o}</button>`).join('')}</div><div class="feedback" id="gameFeedback"></div>`}
+  function answerGame(choice){const item=gameItems[gameIndex],ok=choice===item.answer;item._ok=ok;document.querySelectorAll('#gamePanel .option').forEach((b,i)=>{b.disabled=true;if(i===item.answer)b.classList.add('correct');if(i===choice&&!ok)b.classList.add('wrong')});const f=el('gameFeedback');f.className=`feedback show ${ok?'ok':'ng'}`;f.innerHTML=`<b>${ok?'✅ 正解！':'💡 正解を確認しよう'}</b>${naviGuide(ok?'correct':'retry',ok?'その調子！理由まで確かめられたね。':'解説を手がかりに、もう一度考えてみよう。')}${item.explain}<div style="margin-top:10px"><button class="btn small ${ok?'green':'orange'}" onclick="nextGame()">${gameIndex+1<gameItems.length?'次へ':'結果を見る'} →</button></div>`;if(ok)gameCorrect++;recordAnswer(item,ok);beep(ok);save()}
   function nextGame(){gameIndex++;if(gameIndex<gameItems.length)renderChoiceGame();else finishChoiceGame()}
   function finishChoiceGame(){const perfect=gameCorrect===gameItems.length;if(reviewMode){state.reviewClears=(state.reviewClears||0)+1;award(gameCorrect*8)}else{state.challenges[currentGame]+=(perfect?2:1);award(gameCorrect*10+(perfect?20:0))}el('gamePanel').innerHTML=`<div class="result"><div class="result-ring" style="--score:${gameCorrect/gameItems.length*100}%"><span>${gameCorrect}/${gameItems.length}</span></div><h3>${perfect?'パーフェクト！':'チャレンジ完了！'}</h3><p>${perfect?'知識を場面に結び付けられました。':'間違えた問題は「今日の復習」に入りました。'}</p><div class="step-actions"><button class="btn light" onclick="goHome()">学習マップへ</button><button class="btn orange" onclick="${reviewMode?'startReview()':currentGame==='rights'?'startRights()':'startRelations()'}">もう一度</button></div></div>`;if(perfect)confetti();checkBadges();save()}
 
   function startQuest(){reviewMode=false;currentGame='quest';gameItems=shuffle(questCases).slice(0,4);gameIndex=0;gameCorrect=0;showScreen('game');el('gameTitle').textContent='🏘️ まちの課題解決';renderQuest()}
-  function renderQuest(){questSelection=[];const item=gameItems[gameIndex],choices=shuffle([...item.cards,...item.distractors]);el('gamePanel').innerHTML=`<div class="game-info"><span class="pill">第 ${gameIndex+1} 問 / ${gameItems.length}</span><div class="score-dots">${gameItems.map((_,i)=>`<i class="dot ${i<gameIndex?(gameItems[i]._ok?'ok':'ng'):''}"></i>`).join('')}</div></div><div class="case">まちの課題：${item.case}</div><p><b>解決までの動きを、順番に3枚選ぼう。</b></p><div class="sequence"><div class="slot" id="slot0">① 課題をつかむ</div><div class="slot" id="slot1">② 話し合い・決定</div><div class="slot" id="slot2">③ 実行</div></div><div class="cards" id="questCards">${choices.map((c,i)=>`<button class="game-choice" data-card="${escapeHtml(c)}" onclick="pickQuest(this)">${escapeHtml(c)}</button>`).join('')}</div><div class="step-actions"><button class="btn light small" onclick="renderQuest()">選び直す</button><button class="btn green" id="questCheck" onclick="checkQuest()" disabled>答え合わせ</button></div><div class="feedback" id="gameFeedback"></div>`}
+  function renderQuest(){questSelection=[];const item=gameItems[gameIndex],choices=shuffle([...item.cards,...item.distractors]);el('gamePanel').innerHTML=`<div class="game-info"><span class="pill">第 ${gameIndex+1} 問 / ${gameItems.length}</span><div class="score-dots">${gameItems.map((_,i)=>`<i class="dot ${i<gameIndex?(gameItems[i]._ok?'ok':'ng'):''}"></i>`).join('')}</div></div><div class="case">まちの課題：${item.case}</div><p><b>解決までの動きを、順番に3枚選ぼう。</b></p>${naviGuide('hint','住民・議会・行政、それぞれの役割に注目しよう。')}<div class="sequence"><div class="slot" id="slot0">① 課題をつかむ</div><div class="slot" id="slot1">② 話し合い・決定</div><div class="slot" id="slot2">③ 実行</div></div><div class="cards" id="questCards">${choices.map((c,i)=>`<button class="game-choice" data-card="${escapeHtml(c)}" onclick="pickQuest(this)">${escapeHtml(c)}</button>`).join('')}</div><div class="step-actions"><button class="btn light small" onclick="renderQuest()">選び直す</button><button class="btn green" id="questCheck" onclick="checkQuest()" disabled>答え合わせ</button></div><div class="feedback" id="gameFeedback"></div>`}
   function pickQuest(btn){if(questSelection.length>=3)return;questSelection.push(btn.dataset.card);btn.disabled=true;btn.classList.add('selected');const slot=el('slot'+(questSelection.length-1));slot.textContent=btn.dataset.card;slot.classList.add('filled');el('questCheck').disabled=questSelection.length<3;beep(true)}
-  function checkQuest(){const item=gameItems[gameIndex],ok=item.cards.every((c,i)=>c===questSelection[i]);item._ok=ok;recordAnswer({id:item.id},ok);if(ok)gameCorrect++;document.querySelectorAll('#questCards button').forEach(b=>b.disabled=true);el('questCheck').disabled=true;const f=el('gameFeedback');f.className=`feedback show ${ok?'ok':'ng'}`;f.innerHTML=`<b>${ok?'✅ 解決への流れが完成！':'💡 役割と順番を確認しよう'}</b>${item.explain}<br><b style="margin-top:7px">正しい流れ：</b>${item.cards.join(' → ')}<div style="margin-top:10px"><button class="btn small ${ok?'green':'orange'}" onclick="nextQuest()">${gameIndex+1<gameItems.length?'次の課題へ':'結果を見る'} →</button></div>`;beep(ok);save()}
+  function checkQuest(){const item=gameItems[gameIndex],ok=item.cards.every((c,i)=>c===questSelection[i]);item._ok=ok;recordAnswer({id:item.id},ok);if(ok)gameCorrect++;document.querySelectorAll('#questCards button').forEach(b=>b.disabled=true);el('questCheck').disabled=true;const f=el('gameFeedback');f.className=`feedback show ${ok?'ok':'ng'}`;f.innerHTML=`<b>${ok?'✅ 解決への流れが完成！':'💡 役割と順番を確認しよう'}</b>${naviGuide(ok?'correct':'retry',ok?'役割のつながりが見えたね！':'カードを並べ直して、役割の順番を見直そう。')}${item.explain}<br><b style="margin-top:7px">正しい流れ：</b>${item.cards.join(' → ')}<div style="margin-top:10px"><button class="btn small ${ok?'green':'orange'}" onclick="nextQuest()">${gameIndex+1<gameItems.length?'次の課題へ':'結果を見る'} →</button></div>`;beep(ok);save()}
   function nextQuest(){gameIndex++;if(gameIndex<gameItems.length)renderQuest();else{const perfect=gameCorrect===gameItems.length;state.challenges.quest+=(perfect?2:1);award(gameCorrect*12+(perfect?20:0));el('gamePanel').innerHTML=`<div class="result"><div class="result-ring" style="--score:${gameCorrect/gameItems.length*100}%"><span>${gameCorrect}/${gameItems.length}</span></div><h3>${perfect?'まちづくり名人！':'課題解決完了！'}</h3><p>住民・議会・行政のつながりを使って考えました。</p><div class="step-actions"><button class="btn light" onclick="goHome()">学習マップへ</button><button class="btn green" onclick="startQuest()">もう一度</button></div></div>`;if(perfect)confetti();checkBadges();save()}}
 
   function startPolicy(){policyCase=policyCases[Math.floor(Math.random()*policyCases.length)];policyStage=-1;policyChoice=null;policyScore=0;showScreen('game');el('gameTitle').textContent='🏛️ 政治家になって考える';renderPolicy()}
@@ -258,7 +367,7 @@
     if(policyStage===2){el('gamePanel').innerHTML=`<div class="policy-step">STEP 3 / 4　政策案を選ぶ</div><div class="case">${policyCase.title}</div><p><b>どの案を重点的に進めますか。</b><br><small>ここには一つの正解はありません。自分が重視する効果から選びます。</small></p><div class="options">${policyCase.plans.map((p,i)=>`<button class="option" onclick="choosePolicy(${i})"><b>${p.name}</b><br><small>期待できること：${p.benefit}</small></button>`).join('')}</div><div class="feedback" id="gameFeedback"></div>`;return}
     if(policyStage===3){const chosen=policyCase.plans[policyChoice];el('gamePanel').innerHTML=`<div class="policy-step">STEP 4 / 4　選んだ案の課題も見る</div><div class="policy-plan"><b>あなたが選んだ案</b>${chosen.name}<br><small>${chosen.benefit}</small></div><p><b>この案を進めるとき、特に考えておくべき課題はどれですか。</b></p><div class="options">${policyCase.plans.map((p,i)=>`<button class="option" onclick="answerPolicyTradeoff(${i})">${p.tradeoff}</button>`).join('')}</div><div class="feedback" id="gameFeedback"></div>`}
   }
-  function renderPolicyCheck(step,data,handler){el('gamePanel').innerHTML=`<div class="policy-step">${step}</div><div class="case">${policyCase.title}</div><div class="question">${data.q}</div><div class="options">${data.options.map((o,i)=>`<button class="option" onclick="${handler}(${i})">${o}</button>`).join('')}</div><div class="feedback" id="gameFeedback"></div>`}
+  function renderPolicyCheck(step,data,handler){el('gamePanel').innerHTML=`<div class="policy-step">${step}</div><div class="case">${policyCase.title}</div>${naviGuide('hint','事実と立場を一つずつ確かめてから選ぼう。')}<div class="question">${data.q}</div><div class="options">${data.options.map((o,i)=>`<button class="option" onclick="${handler}(${i})">${o}</button>`).join('')}</div><div class="feedback" id="gameFeedback"></div>`}
   function markPolicyAnswer(choice,answer,explain,next){const ok=choice===answer;state.answers++;if(ok){state.correct++;policyScore++}document.querySelectorAll('#gamePanel .option').forEach((b,i)=>{b.disabled=true;if(i===answer)b.classList.add('correct');if(i===choice&&!ok)b.classList.add('wrong')});const f=el('gameFeedback');f.className=`feedback show ${ok?'ok':'ng'}`;f.innerHTML=`<b>${ok?'✅ 根拠になる判断です':'💡 もう一つの資料も見よう'}</b>${explain}<div style="margin-top:10px"><button class="btn small ${ok?'green':'orange'}" onclick="${next}">次へ →</button></div>`;beep(ok);save()}
   function answerPolicyEvidence(choice){markPolicyAnswer(choice,policyCase.evidence.answer,policyCase.evidence.explain,'policyStage=1;renderPolicy()')}
   function answerPolicyVoices(choice){markPolicyAnswer(choice,policyCase.voices.answer,policyCase.voices.explain,'policyStage=2;renderPolicy()')}
@@ -266,9 +375,9 @@
   function answerPolicyTradeoff(choice){const ok=choice===policyChoice;state.answers++;if(ok){state.correct++;policyScore++}document.querySelectorAll('#gamePanel .option').forEach((b,i)=>{b.disabled=true;if(i===policyChoice)b.classList.add('correct');if(i===choice&&!ok)b.classList.add('wrong')});const f=el('gameFeedback'),p=policyCase.plans[policyChoice];f.className=`feedback show ${ok?'ok':'ng'}`;f.innerHTML=`<b>${ok?'✅ よさと課題の両方を見られました':'💡 選んだ案とのつながりを確認'}</b>${p.tradeoff}<div style="margin-top:10px"><button class="btn orange small" onclick="finishPolicy()">判断をまとめる →</button></div>`;beep(ok);save()}
   function finishPolicy(){const p=policyCase.plans[policyChoice];state.challenges.policy+=policyScore;award(15+policyScore*10);el('gamePanel').innerHTML=`<div class="result"><div class="result-ring" style="--score:${policyScore/3*100}%"><span>${policyScore}/3</span></div><h3>${policyScore===3?'多面的に考えられました！':'判断の視点が増えました！'}</h3><div class="policy-plan"><b>今回選んだ案</b>${p.name}<br><small>よさ：${p.benefit}<br>課題：${p.tradeoff}</small></div><div class="viewpoints"><div class="viewpoint">📊 事実</div><div class="viewpoint">👥 複数の立場</div><div class="viewpoint">💴 費用と効果</div><div class="viewpoint">🔭 将来への影響</div></div><div class="neutral-note">政策には、条件によって複数の選択肢があります。新しい事実や別の立場を知って、考えを見直すことも大切な政治参加です。</div><div class="step-actions"><button class="btn light" onclick="goHome()">学習マップへ</button><button class="btn orange" onclick="startPolicy()">別の課題を考える</button></div></div>`;if(policyScore===3)confetti();checkBadges();save()}
 
-  function showProfile(){showScreen('profile');const r=rankInfo();el('profileRank').textContent=r.name;el('profileNext').textContent=r.next?`次の「${r.next[1]}」まで あと ${r.next[0]-state.xp} EXP`:'最高ランクに到達！';el('profileUnits').textContent=units.filter((_,i)=>state.units[i]?.cleared).length;el('profileAnswers').textContent=state.correct;el('profileChallenges').textContent=Object.values(state.challenges).reduce((a,b)=>a+b,0);el('badgeGrid').innerHTML=badges.map(b=>{const owned=state.badges.includes(b.id);return`<div class="badge ${owned?'owned':''}"><div class="badge-icon">${owned?b.icon:'🔒'}</div><b>${b.name}</b><small>${b.desc}</small></div>`}).join('')}
+  function showProfile(){showScreen('profile');const r=rankInfo();el('profileRank').textContent=r.name;el('profileNext').textContent=r.next?`次の「${r.next[1]}」まで あと ${r.next[0]-state.xp} EXP`:'最高ランクに到達！';el('profileUnits').textContent=units.filter((_,i)=>state.units[i]?.cleared).length;el('profileAnswers').textContent=state.correct;el('profileChallenges').textContent=Object.values(state.challenges).reduce((a,b)=>a+b,0);el('badgeGrid').innerHTML=badges.map(b=>{const owned=state.badges.includes(b.id);return`<div class="badge ${owned?'owned':'locked'}"><div class="badge-icon"><img src="${b.image}" alt="${owned?b.name:'未獲得バッジ'}" loading="lazy"></div><b>${b.name}</b><small>${b.desc}</small></div>`}).join('')}
   function confirmReset(){el('resetDialog').showModal()}
-  function resetData(){localStorage.removeItem(STORAGE_KEY);state=freshState();el('resetDialog').close();updateHeader();renderHome();goHome();toast('学習記録を最初に戻しました')}
+  function resetData(){StorageManager.remove(STORAGE_KEY);state=freshState();el('resetDialog').close();updateHeader();renderHome();goHome();toast('学習記録を最初に戻しました')}
   el('soundBtn').addEventListener('click',()=>{state.sound=!state.sound;save();if(state.sound)beep(true)});
   updateHeader();renderHome();
 </script>
