@@ -44,18 +44,9 @@
     .navi-hero-caption{display:grid;gap:1px;text-align:center;background:#fffdf8e8;border:2px solid var(--line);border-radius:14px;padding:8px 13px;box-shadow:0 4px 12px #70451b12}
     .navi-hero-caption strong{color:var(--orange2);font-size:14px}
     .navi-hero-caption span{font-size:12px;color:var(--sub);font-weight:800}
-    .navi-strip{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:14px;padding:13px 16px;border:2px solid #cfe1f2;background:linear-gradient(110deg,#f4fbff,#fff);border-radius:18px;box-shadow:0 5px 15px #1769aa12}
-    .navi-strip-copy{display:grid;gap:2px;min-width:220px}
-    .navi-strip-copy .eyebrow{width:max-content;margin:0;padding:3px 10px;font-size:11px;background:#e5f3ff;color:var(--blue2)}
-    .navi-strip-copy strong{font-size:15px;color:var(--blue2)}
-    .navi-strip-copy small{color:var(--sub);font-weight:700;font-size:12px}
-    .navi-avatars{display:flex;align-items:end;justify-content:flex-end;gap:6px;flex-wrap:wrap}
-    .navi-mini{display:grid;justify-items:center;gap:0;color:var(--sub);font-size:10px;font-weight:900;min-width:47px}
-    .navi-mini img{width:48px;height:62px;object-fit:contain;filter:drop-shadow(0 3px 2px #00000012)}
     .navi-guide{display:flex;align-items:center;gap:10px;margin:13px 0;padding:8px 11px;border:2px solid #d0bfff;background:#f7f4ff;border-radius:14px;min-height:76px}
     .navi-guide img{width:62px;height:76px;object-fit:contain;align-self:flex-end;flex:0 0 auto}
     .navi-guide div{display:grid;gap:1px}
-    .navi-guide b{font-size:14px;color:var(--purple)}
     .navi-guide span{font-size:13px;color:var(--sub);font-weight:800;line-height:1.45}
     .navi-guide.correct{border-color:#96f2d7;background:#edfff8}
     .navi-guide.correct b{color:var(--green2)}
@@ -71,15 +62,8 @@
     @media(max-width:760px){
       .hero-visual{display:flex}
       .navi-hero-img{height:205px;max-width:280px}
-      .navi-strip{align-items:flex-start;flex-direction:column}
-      .navi-avatars{width:100%;justify-content:space-between}
-      .navi-mini{min-width:42px}
-      .navi-mini img{width:42px;height:56px}
     }
     @media(max-width:500px){
-      .navi-avatars{gap:2px}
-      .navi-mini{min-width:37px;font-size:9px}
-      .navi-mini img{width:37px;height:50px}
       .navi-guide img{width:54px;height:68px}
     }
 
@@ -97,7 +81,6 @@
   <main>
     <section id="home" class="screen active">
       <div class="hero"><div><span class="eyebrow">小学6年 社会・公民</span><h2>くらしの中から、<br>政治のしくみを見つけよう。</h2><p>6つのミッションで基礎を学び、4つのチャレンジで知識を使います。</p><div class="continue"><button class="btn orange" id="continueBtn" type="button">学習をはじめる</button><span id="continueText" class="crumb"></span></div></div><div class="hero-visual"><div class="navi-hero-wrap"><img id="heroNavi" class="navi-hero-img" src="https://tt-sensei.github.io/navi-character-/assets/web/groups/group-studying.webp" alt="NAVIキャラ6人が一緒に学ぶ"><div class="navi-hero-caption"><strong id="heroNaviLabel">NAVIチーム</strong><span id="heroNaviMessage">根拠を見つけながら進もう。</span></div></div></div></div>
-      <div class="navi-strip" aria-label="NAVIチームと学ぶ"><div class="navi-strip-copy"><span class="eyebrow">NAVIチーム</span><strong>6人といっしょに、根拠を見つけよう</strong><small id="naviTip">読む・考える・伝えるを、となりで応援します。</small></div><div class="navi-avatars" id="naviAvatars"></div></div>
       <div class="section-head"><div><h2>📍 公民の学習マップ</h2><p>「知る → 確かめる → 使う」の順で進もう</p></div><div class="pill" id="mapProgress">0 / 6 クリア</div></div>
       <div class="unit-grid" id="unitGrid"></div>
       <div class="section-head"><div><h2>🎮 知識を使うチャレンジ</h2><p>何度でも挑戦できます</p></div></div>
@@ -143,12 +126,12 @@
   const DEFAULT={xp:0,units:{},wrongIds:[],answers:0,correct:0,challenges:{quest:0,rights:0,relations:0,policy:0},badges:[],sound:true,lastUnit:0};
   const NAVI_BASE='https://tt-sensei.github.io/navi-character-/assets/web/characters';
   const NAVI_CHARACTERS=[
-    {id:'riku',name:'りく',poses:{normal:'pointing',hint:'hint',correct:'correct',retry:'retry',complete:'complete'}},
-    {id:'sora',name:'そら',poses:{normal:'reaching',hint:'hint',correct:'correct',retry:'retry',complete:'complete'}},
-    {id:'kai',name:'かい',poses:{normal:'reading',hint:'reading',correct:'correct',retry:'retry',complete:'complete'}},
-    {id:'saku',name:'さく',poses:{normal:'reading',hint:'reading',correct:'correct',retry:'retry',complete:'complete'}},
-    {id:'tsuki',name:'つき',poses:{normal:'hands-on-hips',hint:'hint',correct:'correct',retry:'retry',complete:'complete'}},
-    {id:'nami',name:'なみ',poses:{normal:'reading',hint:'reading',correct:'correct',retry:'retry',complete:'complete'}}
+    {id:'riku',poses:{normal:'pointing',hint:'hint',correct:'correct',retry:'retry',complete:'complete'}},
+    {id:'sora',poses:{normal:'reaching',hint:'hint',correct:'correct',retry:'retry',complete:'complete'}},
+    {id:'kai',poses:{normal:'reading',hint:'reading',correct:'correct',retry:'retry',complete:'complete'}},
+    {id:'saku',poses:{normal:'reading',hint:'reading',correct:'correct',retry:'retry',complete:'complete'}},
+    {id:'tsuki',poses:{normal:'hands-on-hips',hint:'hint',correct:'correct',retry:'retry',complete:'complete'}},
+    {id:'nami',poses:{normal:'reading',hint:'reading',correct:'correct',retry:'retry',complete:'complete'}}
   ];
   const NAVI_GROUPS=[
     {src:'group-studying.webp',label:'NAVIチーム',message:'資料を読みながら、一緒に学ぼう。'},
@@ -317,7 +300,7 @@
   }
   function naviGuide(mood='normal',message='根拠になる言葉を見つけよう。'){
     const character=nextNavi(mood);
-    return '<aside class="navi-guide '+mood+'"><img src="'+naviImage(character,mood)+'" alt="'+escapeHtml(character.name)+'" loading="lazy"><div><b>'+escapeHtml(character.name)+'</b><span>'+escapeHtml(message)+'</span></div></aside>';
+    return '<aside class="navi-guide '+mood+'"><img src="'+naviImage(character,mood)+'" alt="学習を応援するNAVIキャラ" loading="lazy"><div><span>'+escapeHtml(message)+'</span></div></aside>';
   }
   function renderNaviHome(){
     const group=NAVI_GROUPS[(state.answers+state.correct+state.lastUnit)%NAVI_GROUPS.length];
@@ -325,14 +308,8 @@
     if(image){image.src='https://tt-sensei.github.io/navi-character-/assets/web/groups/'+group.src;image.alt=group.label+'｜NAVIキャラ6人';}
     if(el('heroNaviLabel'))el('heroNaviLabel').textContent=group.label;
     if(el('heroNaviMessage'))el('heroNaviMessage').textContent=group.message;
-    if(el('naviTip'))el('naviTip').textContent=group.message;
   }
-  function renderNaviTeam(){
-    const box=el('naviAvatars');
-    if(!box)return;
-    box.innerHTML=NAVI_CHARACTERS.map(character=>'<div class="navi-mini"><img src="'+naviImage(character,'normal')+'" alt="'+escapeHtml(character.name)+'" loading="lazy"><span>'+escapeHtml(character.name)+'</span></div>').join('');
-  }
-  function renderHome(){el('unitGrid').innerHTML=units.map((u,i)=>{const d=state.units[i]||{},pct=d.cleared?100:d.best?Math.round(d.best/u.questions.length*100):0;return`<button class="unit-card ${d.cleared?'done':''}" style="--unit:${u.color}" onclick="openUnit(${i})"><div class="unit-top"><span class="unit-no">${i+1}</span><span class="unit-state">${d.cleared?'✅ クリア':d.best?`最高 ${d.best}/${u.questions.length}`:'未挑戦'}</span></div><h3>${u.icon} ${u.title}</h3><p>${u.short}</p><div class="mini-progress"><span style="width:${pct}%"></span></div></button>`}).join('');renderNaviHome();renderNaviTeam();renderHomeMeta()}
+  function renderHome(){el('unitGrid').innerHTML=units.map((u,i)=>{const d=state.units[i]||{},pct=d.cleared?100:d.best?Math.round(d.best/u.questions.length*100):0;return`<button class="unit-card ${d.cleared?'done':''}" style="--unit:${u.color}" onclick="openUnit(${i})"><div class="unit-top"><span class="unit-no">${i+1}</span><span class="unit-state">${d.cleared?'✅ クリア':d.best?`最高 ${d.best}/${u.questions.length}`:'未挑戦'}</span></div><h3>${u.icon} ${u.title}</h3><p>${u.short}</p><div class="mini-progress"><span style="width:${pct}%"></span></div></button>`}).join('');renderNaviHome();renderHomeMeta()}
   function renderHomeMeta(){if(!el('mapProgress'))return;const cleared=units.filter((_,i)=>state.units[i]?.cleared).length;el('mapProgress').textContent=`${cleared} / 6 クリア`;let next=units.findIndex((_,i)=>!state.units[i]?.cleared);if(next<0)next=state.lastUnit||0;el('continueBtn').textContent=cleared?'つづきから学ぶ':'学習をはじめる';el('continueBtn').onclick=()=>openUnit(next);el('continueText').textContent=units.every((_,i)=>state.units[i]?.cleared)?'全単元クリア！何度でも復習できます':`おすすめ：${units[next].title}`;const n=state.wrongIds.length;el('reviewTitle').textContent=n?`苦手問題が ${n} 問あります`:'いまは苦手問題がありません';el('reviewDesc').textContent=n?'正解すると苦手リストから外れます。':'単元の確認問題に挑戦しましょう。';el('reviewBtn').disabled=n===0}
 
   function openUnit(i){currentUnit=i;state.lastUnit=i;save();showScreen('lesson');el('lessonCrumb').textContent=`ミッション ${i+1} / 6`;el('lessonTitle').textContent=`${units[i].icon} ${units[i].title}`;renderLessonLearn()}
