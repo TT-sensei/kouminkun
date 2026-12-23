@@ -67,6 +67,36 @@
       .navi-guide img{width:54px;height:68px}
     }
 
+    /* スタート画面整理：ヒーローを細くし、学習マップ／チャレンジを切替タブに */
+    main{padding-top:12px}
+    .hero{padding:clamp(12px,2vw,18px);grid-template-columns:1.55fr .45fr;gap:12px}
+    .hero h2{font-size:clamp(21px,2.8vw,27px);margin:6px 0}
+    .continue{margin-top:12px}
+    .navi-hero-wrap{gap:5px}
+    .navi-hero-img{height:100px;width:min(100%,240px)}
+    .navi-hero-caption{padding:4px 11px;display:flex;align-items:baseline;gap:7px}
+    .navi-hero-caption strong{font-size:13px;white-space:nowrap}
+    .navi-hero-caption span{text-align:left}
+    .navi-hero-caption span{font-size:11.5px}
+    .section-head{margin:12px 2px 8px}
+    .section-head h2{font-size:19px}
+    .unit-card{min-height:132px;padding:12px}
+    .unit-card h3{margin:7px 0 3px}
+    .challenge{padding:11px 12px}
+    .challenge .big{font-size:26px;line-height:1.2}
+    .challenge h3{font-size:16px;margin:2px 0}
+    .challenge p{min-height:36px;font-size:12.5px;line-height:1.45;margin:3px 0 9px}
+    .challenge .btn{min-height:42px;padding:9px 14px}
+    .panel-note{margin:12px 2px 8px}
+    .today{padding:11px 14px;margin-top:12px}
+    .home-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;background:#fff;border:2px solid var(--line);border-radius:18px;padding:5px;box-shadow:var(--shadow)}
+    .home-tab{border:0;background:transparent;border-radius:13px;min-height:48px;cursor:pointer;font-weight:900;font-size:15px;color:var(--sub)}
+    .home-tab[aria-selected="true"]{background:var(--orange);color:#fff;box-shadow:0 3px 0 var(--orange2)}
+    #tabChallenge[aria-selected="true"]{background:var(--purple);box-shadow:0 3px 0 #452394}
+    .home-panel{display:none}
+    .home-panel.active{display:block;animation:up .25s ease}
+    @media(max-width:760px){.hero{grid-template-columns:1fr;gap:8px}.navi-hero-img{height:88px;max-width:220px}}
+    @media(max-width:500px){.hero{grid-template-columns:1fr 104px;padding:14px}.hero h2{font-size:20px}.hero p{font-size:13px}.navi-hero-img{height:62px}.navi-hero-caption{display:none}.home-tab{font-size:14px;min-height:50px}}
   </style>
 </head>
 <body data-edu-kit="v2">
@@ -80,20 +110,22 @@
   </header>
   <main>
     <section id="home" class="screen active">
-      <div class="hero"><div><span class="eyebrow">小学6年 社会・公民</span><h2>くらしの中から、<br>政治のしくみを見つけよう。</h2><p>6つのミッションで基礎を学び、チャレンジや関連教材で知識を使います。</p><div class="continue"><button class="btn orange" id="continueBtn" type="button">学習をはじめる</button><span id="continueText" class="crumb"></span></div></div><div class="hero-visual"><div class="navi-hero-wrap"><img id="heroNavi" class="navi-hero-img" src="https://tt-sensei.github.io/navi-character-/assets/web/groups/group-studying.webp" alt="NAVIキャラ6人が一緒に学ぶ"><div class="navi-hero-caption"><strong id="heroNaviLabel">NAVIチーム</strong><span id="heroNaviMessage">根拠を見つけながら進もう。</span></div></div></div></div>
+      <div class="hero"><div><span class="eyebrow">小学6年 社会・公民</span><h2>くらしの中から、政治のしくみを見つけよう。</h2><p>6つのミッションで基礎を学び、チャレンジや関連教材で知識を使います。</p><div class="continue"><button class="btn orange" id="continueBtn" type="button">学習をはじめる</button><button class="btn light" id="reviewBtn" type="button" onclick="startReview()" disabled>🔁 苦手を復習</button><span id="continueText" class="crumb"></span></div></div><div class="hero-visual"><div class="navi-hero-wrap"><img id="heroNavi" class="navi-hero-img" src="https://tt-sensei.github.io/navi-character-/assets/web/groups/group-studying.webp" alt="NAVIキャラ6人が一緒に学ぶ"><div class="navi-hero-caption"><strong id="heroNaviLabel">NAVIチーム</strong><span id="heroNaviMessage">根拠を見つけながら進もう。</span></div></div></div></div>
+      <div class="home-tabs" role="tablist" aria-label="スタート画面の切替"><button class="home-tab" id="tabMap" type="button" role="tab" aria-selected="true" aria-controls="panelMap" onclick="showHomeTab('map')">📍 学習マップ</button><button class="home-tab" id="tabChallenge" type="button" role="tab" aria-selected="false" aria-controls="panelChallenge" onclick="showHomeTab('challenge')">🎮 チャレンジ・関連教材</button></div>
+      <div class="home-panel active" id="panelMap" role="tabpanel" aria-labelledby="tabMap">
       <div class="section-head"><div><h2>📍 公民の学習マップ</h2><p>「知る → 確かめる → 使う」の順で進もう</p></div><div class="pill" id="mapProgress">0 / 6 クリア</div></div>
-      <div class="unit-grid" id="unitGrid"></div>
-      <div class="section-head"><div><h2>🎮 知識を使うチャレンジ</h2><p>何度でも挑戦できます。「べつの教材」は関連教材への入り口です</p></div></div>
+      <div class="unit-grid" id="unitGrid"></div></div>
+      </div>
+      <div class="home-panel" id="panelChallenge" role="tabpanel" aria-labelledby="tabChallenge">
       <div class="challenge-grid">
         <article class="challenge"><div class="big">🏘️</div><h3>まちの課題解決</h3><p>住民・議会・行政の動きを順序立てます。</p><button class="btn green" onclick="startQuest()">挑戦する</button></article>
         <article class="challenge"><div class="big">🛡️</div><h3>権利と義務</h3><p>場面に結び付く権利や義務を選びます。</p><button class="btn purple" onclick="startRights()">挑戦する</button></article>
-        <article class="challenge external"><span class="ext-badge">べつの教材 ↗</span><div class="big">🛟</div><h3>憲法レスキュー</h3><p>町の人の困りごとを、憲法の権利と義務を手がかりに解決します。43の相談ミッション。</p><a class="btn purple" href="https://tt-sensei.github.io/kenpou-rescue-/" aria-label="憲法レスキューへ移動する">あそびに行く ↗</a></article>
+        <article class="challenge external"><span class="ext-badge">べつの教材 ↗</span><div class="big">🛟</div><h3>憲法レスキュー</h3><p>憲法の権利と義務を手がかりに、町の人の困りごとを解決。43ミッション。</p><a class="btn purple" href="https://tt-sensei.github.io/kenpou-rescue-/" aria-label="憲法レスキューへ移動する">あそびに行く ↗</a></article>
         <article class="challenge"><div class="big">⚖️</div><h3>三権チェック</h3><p>三つの機関が互いに抑え合う関係を見抜きます。</p><button class="btn" onclick="startRelations()">挑戦する</button></article>
         <article class="challenge external"><span class="ext-badge">べつの教材 ↗</span><div class="big">⚡</div><h3>三権分立アタック</h3><p>国会・内閣・裁判所の仕事を60秒で見きわめる「政治ミッション」へ。</p><a class="btn" href="https://tt-sensei.github.io/seiji-mission/" aria-label="三権分立アタック（政治ミッション）へ移動する">あそびに行く ↗</a></article>
         <article class="challenge"><div class="big">🏛️</div><h3>政治家になって考える</h3><p>事実と複数の立場から、政策のよさと課題を考えます。</p><button class="btn orange" onclick="startPolicy()">考えてみる</button></article>
       </div>
-      <div class="section-head"><div><h2>🔁 今日の復習</h2><p>間違えた問題を優先して出題</p></div></div>
-      <div class="today"><div><strong id="reviewTitle">まずは学習マップに挑戦しよう</strong><div class="crumb" id="reviewDesc">間違えた問題は自動で記録されます。</div></div><button class="btn light" id="reviewBtn" onclick="startReview()" disabled>苦手を復習</button></div>
+      </div>
     </section>
 
     <section id="lesson" class="screen">
@@ -279,6 +311,7 @@
   function updateHeader(){const r=rankInfo();el('rank').textContent=r.name;el('xp').textContent=state.xp;el('xpFill').style.width=(r.progress*100)+'%';el('soundBtn').textContent=state.sound?'🔊':'🔇';el('soundBtn').setAttribute('aria-label',state.sound?'音を切る':'音を出す')}
   function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));el(id).classList.add('active');scrollTo({top:0,behavior:'smooth'})}
   function goHome(){showScreen('home');renderHome()}
+  function showHomeTab(name){const map=name==='map';el('panelMap').classList.toggle('active',map);el('panelChallenge').classList.toggle('active',!map);el('tabMap').setAttribute('aria-selected',map);el('tabChallenge').setAttribute('aria-selected',!map)}
   function el(id){return document.getElementById(id)}
   function escapeHtml(v){return String(v).replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]))}
   function shuffle(a){a=[...a];for(let i=a.length-1;i;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -312,7 +345,7 @@
     if(el('heroNaviMessage'))el('heroNaviMessage').textContent=group.message;
   }
   function renderHome(){el('unitGrid').innerHTML=units.map((u,i)=>{const d=state.units[i]||{},pct=d.cleared?100:d.best?Math.round(d.best/u.questions.length*100):0;return`<button class="unit-card ${d.cleared?'done':''}" style="--unit:${u.color}" onclick="openUnit(${i})"><div class="unit-top"><span class="unit-no">${i+1}</span><span class="unit-state">${d.cleared?'✅ クリア':d.best?`最高 ${d.best}/${u.questions.length}`:'未挑戦'}</span></div><h3>${u.icon} ${u.title}</h3><p>${u.short}</p><div class="mini-progress"><span style="width:${pct}%"></span></div></button>`}).join('');renderNaviHome();renderHomeMeta()}
-  function renderHomeMeta(){if(!el('mapProgress'))return;const cleared=units.filter((_,i)=>state.units[i]?.cleared).length;el('mapProgress').textContent=`${cleared} / 6 クリア`;let next=units.findIndex((_,i)=>!state.units[i]?.cleared);if(next<0)next=state.lastUnit||0;el('continueBtn').textContent=cleared?'つづきから学ぶ':'学習をはじめる';el('continueBtn').onclick=()=>openUnit(next);el('continueText').textContent=units.every((_,i)=>state.units[i]?.cleared)?'全単元クリア！何度でも復習できます':`おすすめ：${units[next].title}`;const n=state.wrongIds.length;el('reviewTitle').textContent=n?`苦手問題が ${n} 問あります`:'いまは苦手問題がありません';el('reviewDesc').textContent=n?'正解すると苦手リストから外れます。':'単元の確認問題に挑戦しましょう。';el('reviewBtn').disabled=n===0}
+  function renderHomeMeta(){if(!el('mapProgress'))return;const cleared=units.filter((_,i)=>state.units[i]?.cleared).length;el('mapProgress').textContent=`${cleared} / 6 クリア`;let next=units.findIndex((_,i)=>!state.units[i]?.cleared);if(next<0)next=state.lastUnit||0;el('continueBtn').textContent=cleared?'つづきから学ぶ':'学習をはじめる';el('continueBtn').onclick=()=>openUnit(next);el('continueText').textContent=units.every((_,i)=>state.units[i]?.cleared)?'全単元クリア！何度でも復習できます':`おすすめ：${units[next].title}`;const n=state.wrongIds.length;el('reviewBtn').textContent=n?`🔁 苦手を復習（${n}問）`:'🔁 苦手問題はありません';el('reviewBtn').disabled=n===0}
 
   function openUnit(i){currentUnit=i;state.lastUnit=i;save();showScreen('lesson');el('lessonCrumb').textContent=`ミッション ${i+1} / 6`;el('lessonTitle').textContent=`${units[i].icon} ${units[i].title}`;renderLessonLearn()}
   function setLessonNav(step){['navLearn','navQuiz','navResult'].forEach((id,i)=>{el(id).classList.toggle('current',i===step);el(id).classList.toggle('complete',i<step)});el('navResult').disabled=step<2}
